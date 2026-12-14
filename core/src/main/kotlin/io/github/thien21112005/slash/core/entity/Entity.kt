@@ -7,9 +7,10 @@ import io.github.thien21112005.slash.core.GameConfig
  * below 1 gives a slower, floatier arc.
  */
 enum class EntityKind(val radius: Float, val points: Int, val isHazard: Boolean, val gravityScale: Float = 1f) {
-    BYTE_BUG(radius = 12f, points = 10, isHazard = false),
-    DATA_CORE(radius = 18f, points = 25, isHazard = false, gravityScale = 0.75f),
-    CORRUPTED_BOMB(radius = 13f, points = 0, isHazard = true),
+    // Radii fit the 48/64/48 px sprites; the bomb's is a little tight, to be fair.
+    BYTE_BUG(radius = 18f, points = 10, isHazard = false),
+    DATA_CORE(radius = 24f, points = 25, isHazard = false, gravityScale = 0.75f),
+    CORRUPTED_BOMB(radius = 16f, points = 0, isHazard = true),
 }
 
 /**
