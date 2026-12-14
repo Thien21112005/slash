@@ -32,8 +32,8 @@ class MainActivity : ComponentActivity() {
     private var cameraOn = false
 
     /**
-     * A 180° landscape flip keeps the same size, so no configuration change arrives;
-     * listen to the display so camera frames stay upright.
+     * A 180° flip keeps the same size, so no configuration change arrives; listen to the
+     * display so camera frames stay upright if the system ever turns the window over.
      */
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) = Unit

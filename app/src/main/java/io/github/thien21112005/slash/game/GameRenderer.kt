@@ -13,7 +13,7 @@ import io.github.thien21112005.slash.core.TrackingStatus
 import io.github.thien21112005.slash.core.Viewport
 
 /**
- * Draws the game into a fixed 640x360 bitmap, then scales it to the screen with
+ * Draws the game into a fixed 360x640 bitmap, then scales it to the screen with
  * nearest-neighbor filtering so pixel art stays crisp. Layer order: background,
  * entities, trail, HUD, hand cursor.
  */

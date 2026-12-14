@@ -117,7 +117,8 @@ class CameraController(
     }
 
     private companion object {
-        const val ANALYSIS_WIDTH = 640
-        const val ANALYSIS_HEIGHT = 480
+        // CameraX matches sizes after rotating to the target orientation: portrait is 3:4.
+        const val ANALYSIS_WIDTH = 480
+        const val ANALYSIS_HEIGHT = 640
     }
 }

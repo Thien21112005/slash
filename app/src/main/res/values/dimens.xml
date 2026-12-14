@@ -5,7 +5,7 @@
     <dimen name="overlay_stroke">2dp</dimen>
     <dimen name="overlay_text">14sp</dimen>
     <dimen name="touch_target">48dp</dimen>
-    <!-- 4:3, like the analysis stream. -->
-    <dimen name="preview_width">128dp</dimen>
+    <!-- 3:4, like the upright analysis stream; small so it fits the band below the frame. -->
+    <dimen name="preview_width">72dp</dimen>
     <dimen name="preview_height">96dp</dimen>
 </resources>
