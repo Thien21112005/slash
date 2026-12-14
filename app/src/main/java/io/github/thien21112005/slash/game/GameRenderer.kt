@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import androidx.core.graphics.createBitmap
 import io.github.thien21112005.slash.R
 import io.github.thien21112005.slash.core.GameConfig
 import io.github.thien21112005.slash.core.Viewport
@@ -18,7 +19,7 @@ import io.github.thien21112005.slash.core.Viewport
  */
 class GameRenderer(context: Context) {
 
-    private val frame = Bitmap.createBitmap(GameConfig.WIDTH, GameConfig.HEIGHT, Bitmap.Config.ARGB_8888)
+    private val frame: Bitmap = createBitmap(GameConfig.WIDTH, GameConfig.HEIGHT)
     private val frameCanvas = Canvas(frame)
     private val tagline = context.getString(R.string.tagline)
 
