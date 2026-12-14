@@ -34,8 +34,9 @@ class GameRenderer(context: Context) {
     private var screenWidth = 0
     private var screenHeight = 0
 
+    private val sprites = Sprites(context.assets)
     val trail = TrailRenderer()
-    private val entities = EntityRenderer()
+    private val entities = EntityRenderer(sprites)
     private val hud = HudRenderer(context)
     private val cursorRenderer = HandCursorRenderer(context)
     private val debugOverlay = DebugOverlayRenderer(context)
