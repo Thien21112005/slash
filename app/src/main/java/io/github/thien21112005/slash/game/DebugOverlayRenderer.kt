@@ -42,7 +42,7 @@ class DebugOverlayRenderer(context: Context) {
 
     private companion object {
         const val LEFT = 8f
-        const val TOP = 44f
+        const val TOP = 80f
         const val LINE_HEIGHT = 16f
         const val SPEED_LINE = 2
     }
