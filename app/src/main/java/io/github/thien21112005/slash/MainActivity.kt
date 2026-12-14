@@ -1,11 +1,13 @@
 package io.github.thien21112005.slash
 
+import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import androidx.activity.ComponentActivity
 import androidx.camera.view.PreviewView
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -29,6 +31,16 @@ class MainActivity : ComponentActivity() {
     private lateinit var permission: CameraPermissionFlow
     private var cameraOn = false
 
+    /**
+     * A 180° landscape flip keeps the same size, so no configuration change arrives;
+     * listen to the display so camera frames stay upright.
+     */
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) = updateCameraRotation()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -46,6 +58,17 @@ class MainActivity : ComponentActivity() {
         cameraToggle.setOnClickListener {
             if (cameraOn) setCameraOn(false) else permission.request()
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        getSystemService(DisplayManager::class.java).registerDisplayListener(displayListener, null)
+        updateCameraRotation()
+    }
+
+    override fun onStop() {
+        getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -71,6 +94,10 @@ class MainActivity : ComponentActivity() {
             preview.visibility = View.GONE
         }
         cameraToggle.setText(if (on) R.string.camera_turn_off else R.string.camera_turn_on)
+    }
+
+    private fun updateCameraRotation() {
+        camera.setTargetRotation(ContextCompat.getDisplayOrDefault(this).rotation)
     }
 
     private fun hideSystemBars() {
