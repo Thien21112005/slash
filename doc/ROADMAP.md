@@ -177,20 +177,21 @@ Hai track chạy song song (xem mục 10):
 ## M4. Game feel
 
 > Một phần M4 (Data Core, feedback, HUD) và track art được làm sớm trong [plans/M4a-visual-overhaul.md](plans/M4a-visual-overhaul.md): camera toàn màn hình, tracking mượt, art pixel nhiều frame.
-> Tiếp theo là [plans/M4b-weapon-and-juice.md](plans/M4b-weapon-and-juice.md): chém bằng đầu ngón tay với thanh đao pixel, đếm ngược, độ khó tăng dần, streak/combo, virus to hơn và hiệu ứng pixel.
+> Tiếp theo là [plans/M4b-weapon-and-juice.md](plans/M4b-weapon-and-juice.md) (bước 1–16 xong): chém bằng đầu ngón tay với thanh đao pixel, đếm ngược, độ khó tăng dần, streak/combo, virus to hơn và hiệu ứng pixel.
 
 ### Tasks: gameplay
 - [x] `DataCore` (+25, hitbox lớn, bay chậm hơn) và `CorruptedBomb` bản thật, mỗi loại có silhouette riêng (§05.3).
-- [ ] `ComboSystem` (x1→x5), accuracy, `DifficultyDirector` có giới hạn (§02.5, §02.6), spawn pattern.
+- [x] `ComboSystem` (streak, x1→x5, thưởng chém nhiều con một nhát), accuracy, `DifficultyDirector` có giới hạn (§02.5, §02.6), spawn theo nhóm 1–3 con.
+- [x] Đếm ngược 3-2-1 trước mỗi lượt (`Phase.COUNTDOWN`).
 
 ### Tasks: feedback (§02.8)
-- [~] Hit: flash, particle theo hướng chém, floating score, âm thanh (`SoundPool`), **rung nhẹ (haptics)**. Đã có flash, vệt chém xoay theo hướng, tia lửa, particle, chữ điểm; còn âm thanh và rung.
-- [~] Bomb: flash cảnh báo, screen shake nhẹ, rung mạnh hơn một chút. Đã có nổ và screen shake; còn rung.
+- [~] Hit: flash, particle theo hướng chém, floating score, âm thanh (`SoundPool`), **rung nhẹ (haptics)**. Đã có flash, vệt chém xoay theo hướng, đường chém pixel, tia lửa, particle, điểm bằng chữ số pixel, sóng xung kích, hit stop, banner DOUBLE/TRIPLE/MULTI/COMBO/MISS; còn âm thanh và rung.
+- [~] Bomb: flash cảnh báo, screen shake nhẹ, rung mạnh hơn một chút. Đã có nổ, chớp trắng, viền đỏ khi mất mạng, screen shake và hit stop; còn rung.
 - [x] Giới hạn số particle và entity cùng lúc (`MAX_PARTICLES`, `MAX_ENTITIES`).
 
 ### Tasks: UI
-- [~] HUD: score trên trái, combo giữa trên, lives trên phải, trạng thái camera góc dưới; tránh vùng cutout. Đã có score, tim (animation vỡ), hàng nút dưới (camera, đổi camera trước/sau, pause) và trạng thái tracking; còn combo và cutout theo `WindowInsets`.
-- [~] Menu chính, Pause (nút back cũng mở Pause), Result (score, best, highest combo, accuracy). Đã có màn tiêu đề (logo động), Pause và Game over (score, accuracy); còn nút back, best, combo.
+- [~] HUD: score trên trái, combo giữa trên, lives trên phải, trạng thái camera góc dưới; tránh vùng cutout. Đã có score (chữ số pixel), streak + hệ số nhân giữa trên, tim (animation vỡ), hàng nút dưới (camera, đổi camera trước/sau, pause) và trạng thái tracking; còn cutout theo `WindowInsets`.
+- [~] Menu chính, Pause (nút back cũng mở Pause), Result (score, best, highest combo, accuracy). Đã có màn tiêu đề (logo động), Pause và Game over (score, accuracy, chuỗi dài nhất); còn nút back và best score.
 - [ ] Best score lưu bằng `SharedPreferences`.
 
 ### Test gate
@@ -268,14 +269,15 @@ Bản thật được vẽ bằng code trong `tools/art` (M4a), xuất `.aseprit
 
 | Asset | Cần từ | Placeholder | Bản thật |
 |---|---|---|---|
-| `byte-bug` (fly 6, hit 2, destroy 8 frame) | M1 | `[x]` | `[x]` |
-| `data-core` (fly 8, hit 2, destroy 8) | M4 | `[x]` | `[x]` |
-| `corrupted-bomb` (fly 6, hit 2) | M1 | `[x]` | `[x]` |
+| `byte-bug` 48 px (fly 6, hit 2, destroy 8 frame) | M1 | `[x]` | `[x]` |
+| `data-core` 64 px (fly 8, hit 2, destroy 8) | M4 | `[x]` | `[x]` |
+| `corrupted-bomb` 48 px (fly 6, hit 2) | M1 | `[x]` | `[x]` |
 | `bg-cyberspace` (grid và vignette vẽ chung một ảnh) | M4 | `[x]` | `[x]` |
-| Trail (procedural) | M1 | `[x]` | `[ ]` |
-| `slash-hit`, `spark`, `explosion` + particle vẽ bằng code | M4 | `[x]` | `[x]` |
+| `blade` (đao 16 hướng, ánh sáng chạy, bản mờ) và `trail` (cọ đường chém) | M1 | `[x]` | `[x]` |
+| `slash-hit`, `spark`, `explosion` 96 px, `shockwave` + particle vẽ bằng code | M4 | `[x]` | `[x]` |
+| `digits`, `digits-big`, `countdown`, `banners` | M4 | `[x]` | `[x]` |
 | `heart` (full 4, break 5, empty) | M1 | `[x]` | `[x]` |
-| `icons` (camera bật/tắt, đổi camera, pause, play), `cursor` | M2/M4 | `[x]` | `[x]` |
+| `icons` (camera bật/tắt, đổi camera, pause, play) | M2/M4 | `[x]` | `[x]` |
 | `logo` (glitch 6) | M4 | `[x]` | `[x]` |
 | Launcher icon | M0 | `[x]` | `[ ]` |
 | SFX: hit, bomb, combo, game over, UI | M4 | `[ ]` | `[ ]` |

@@ -95,6 +95,17 @@ Hitbox tăng theo sprite: Byte Bug 18, Data Core 26, bom 19.
 | 16 | Hit stop, chớp, MISS, shockwave | `feat(game): add hit stop, flashes and miss feedback` |
 | 17 | Thử trên máy, ghi kết quả | `docs(roadmap): record m4b progress` |
 
+**Tiến độ (14/12/2026):** bước 1–16 xong, CI xanh.
+
+- Thêm ngoài plan: `Direction16` (chọn hướng có trễ để đao không giật qua lại); con trỏ cũ đã bỏ.
+- Đã thử trên A71 khi chưa bật camera:
+  - đếm ngược 3-2-1 hiện đúng;
+  - quẹt tay hiện đao và đường chém pixel;
+  - điểm nổi lên bằng chữ số pixel;
+  - DOUBLE, sóng xung kích Data Core, MISS, streak và hệ số nhân hiện đúng;
+  - FPS khoảng 60.
+- Còn chờ người chơi thử chém bằng đầu ngón tay qua camera.
+
 ## 6. Kiểm thử
 
 - **Unit:**
