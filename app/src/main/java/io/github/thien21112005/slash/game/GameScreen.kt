@@ -5,10 +5,12 @@ import android.graphics.Canvas
 import android.os.SystemClock
 import io.github.thien21112005.slash.core.GameWorld
 import io.github.thien21112005.slash.core.HandSample
+import io.github.thien21112005.slash.core.SlashEvent
 import io.github.thien21112005.slash.core.TrackingStatus
 import io.github.thien21112005.slash.core.Viewport
 import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.core.hand.NoHandFeed
+import io.github.thien21112005.slash.core.hand.SlashDetector
 import io.github.thien21112005.slash.core.system.Phase
 import io.github.thien21112005.slash.input.InputCommand
 import io.github.thien21112005.slash.input.InputQueue
@@ -37,6 +39,7 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
     // Hand state for this tick, read in update and reused by draw (same thread).
     private var handStatus = TrackingStatus.OFF
     private var hand: HandSample? = null
+    private val slashDetector = SlashDetector()
 
     fun onScreenSizeChanged(width: Int, height: Int) {
         renderer.onScreenSizeChanged(width, height)
@@ -47,22 +50,39 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
         world.pause()
         renderer.trail.clear()
         input.clear()
+        slashDetector.reset()
     }
 
     override fun update(dtSeconds: Float) {
         val feed = handFeed
         handStatus = feed.status
+        val previous = hand
         hand = feed.latestSample()
+        updateHandSlash(previous, hand)
+
         input.drain { command ->
             when (command) {
-                is InputCommand.Slash -> {
-                    renderer.trail.add(command.event)
-                    world.onSlash(command.event)
-                }
+                is InputCommand.Slash -> slash(command.event)
                 InputCommand.Tap -> if (world.phase == Phase.PAUSED) world.resume() else world.startOrRestart()
             }
         }
         world.update(dtSeconds)
+    }
+
+    /** Hand slashes go through the same path as touch slashes. */
+    private fun updateHandSlash(previous: HandSample?, current: HandSample?) {
+        if (current == null) {
+            slashDetector.reset()
+            return
+        }
+        // The camera is slower than the loop, so the same sample is often read twice.
+        if (current.timestampMs == previous?.timestampMs) return
+        slashDetector.update(current)?.let(::slash)
+    }
+
+    private fun slash(event: SlashEvent) {
+        renderer.trail.add(event)
+        world.onSlash(event)
     }
 
     override fun draw(canvas: Canvas) {
