@@ -56,6 +56,8 @@ object GameConfig {
         const val D_CUTOFF = 1.0f
         /** After a longer gap (hand lost), the next sample is taken as-is. */
         const val RESET_AFTER_MS = 250L
+        /** The drawn cursor closes ~63% of the gap to the latest sample in this time. */
+        const val CURSOR_TIME_CONSTANT_MS = 30f
     }
 
     object Tracking {

@@ -10,6 +10,8 @@ import io.github.thien21112005.slash.core.HandSample
 import io.github.thien21112005.slash.core.RateMeter
 import io.github.thien21112005.slash.core.SlashEvent
 import io.github.thien21112005.slash.core.TrackingStatus
+import io.github.thien21112005.slash.core.Vec2
+import io.github.thien21112005.slash.core.hand.CursorFollower
 import io.github.thien21112005.slash.core.Viewport
 import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.core.hand.NoHandFeed
@@ -43,6 +45,7 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
     private var handStatus = TrackingStatus.OFF
     private var hand: HandSample? = null
     private val slashDetector = SlashDetector()
+    private val cursor = CursorFollower()
 
     private val debug: DebugReadout? = if (BuildConfig.DEBUG) DebugReadout() else null
     private val drawRate = RateMeter()
@@ -101,6 +104,7 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
     override fun draw(canvas: Canvas) {
         val now = SystemClock.uptimeMillis()
         debug?.let { it.loopFps = drawRate.tick(now) }
-        renderer.draw(canvas, world, now, handStatus, hand, debug)
+        val shownCursor = cursor.update(hand?.let { Vec2(it.x, it.y) }, now)
+        renderer.draw(canvas, world, now, handStatus, shownCursor, debug)
     }
 }

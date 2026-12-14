@@ -6,7 +6,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import io.github.thien21112005.slash.R
 import io.github.thien21112005.slash.core.GameConfig
-import io.github.thien21112005.slash.core.HandSample
+import io.github.thien21112005.slash.core.Vec2
 import io.github.thien21112005.slash.core.TrackingStatus
 
 /**
@@ -45,14 +45,15 @@ class HandCursorRenderer(context: Context) {
         isAntiAlias = false
     }
 
-    fun draw(canvas: Canvas, status: TrackingStatus, sample: HandSample?) {
+    /** [cursor] is the eased hand position in play-area units (0..1), or null. */
+    fun draw(canvas: Canvas, status: TrackingStatus, cursor: Vec2?) {
         if (status == TrackingStatus.OFF) return
-        if (sample != null) {
+        if (cursor != null) {
             val blurry = status == TrackingStatus.LOW_CONFIDENCE
             reticle.draw(
                 canvas,
-                sample.x * GameConfig.WIDTH,
-                sample.y * GameConfig.HEIGHT,
+                cursor.x * GameConfig.WIDTH,
+                cursor.y * GameConfig.HEIGHT,
                 reticlePaint,
                 tint = if (blurry) Palette.GREY else null,
                 alpha = if (blurry) BLURRY_ALPHA else 255,

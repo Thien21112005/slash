@@ -8,8 +8,8 @@ import android.graphics.RectF
 import androidx.core.graphics.createBitmap
 import io.github.thien21112005.slash.core.GameConfig
 import io.github.thien21112005.slash.core.GameWorld
-import io.github.thien21112005.slash.core.HandSample
 import io.github.thien21112005.slash.core.TrackingStatus
+import io.github.thien21112005.slash.core.Vec2
 import io.github.thien21112005.slash.core.Viewport
 
 /**
@@ -31,7 +31,7 @@ class GameRenderer(context: Context) {
     val trail = TrailRenderer()
     private val entities = EntityRenderer()
     private val hud = HudRenderer(context)
-    private val handCursor = HandCursorRenderer(context)
+    private val cursorRenderer = HandCursorRenderer(context)
     private val debugOverlay = DebugOverlayRenderer()
 
     private val blitPaint = Paint().apply {
@@ -59,14 +59,14 @@ class GameRenderer(context: Context) {
         world: GameWorld,
         nowMs: Long,
         handStatus: TrackingStatus,
-        hand: HandSample?,
+        handCursor: Vec2?,
         debug: DebugReadout?,
     ) {
         drawBackground(frameCanvas)
         entities.draw(frameCanvas, world.entities)
         trail.draw(frameCanvas, nowMs)
         hud.draw(frameCanvas, world, nowMs)
-        handCursor.draw(frameCanvas, handStatus, hand)
+        cursorRenderer.draw(frameCanvas, handStatus, handCursor)
         if (debug != null) debugOverlay.draw(frameCanvas, debug)
 
         screen.drawColor(Palette.BG)
