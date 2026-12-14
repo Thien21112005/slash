@@ -10,20 +10,21 @@ from pixel import Canvas, Sheet, dither
 from sprites.entities import Debris
 
 # ---------------------------------------------------------------------------------------
-# Explosion, 64x64
+# Explosion, 96x96
 # ---------------------------------------------------------------------------------------
 
-BOOM = 64
+BOOM = 96
+S = BOOM / 64  # drawn at 64 first; every size scales with S
 FIRE = [WHITE, SPARK[4], SPARK[3], HAZARD[4], HAZARD[3], HAZARD[2], HAZARD[1]]
 
 
 def explosion() -> Sheet:
-    cx, cy = 32, 32
-    radii = [6, 11, 16, 20, 23, 25, 26, 27, 27, 27]
+    cx, cy = BOOM // 2, BOOM // 2
+    radii = [r * S for r in (6, 11, 16, 20, 23, 25, 26, 27, 27, 27)]
     heat = [0.0, 0.0, 0.5, 1.2, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]  # shifts colors toward smoke
     rng = random.Random(41)
-    puffs = [(rng.uniform(0, math.tau), rng.uniform(0.45, 0.95), rng.uniform(3.5, 6.5)) for _ in range(11)]
-    embers = Debris(42, cx, cy, 34, [SPARK[4], SPARK[3], HAZARD[3], WHITE], (1.6, 3.4), gravity=0.08)
+    puffs = [(rng.uniform(0, math.tau), rng.uniform(0.45, 0.95), rng.uniform(3.5, 6.5) * S) for _ in range(14)]
+    embers = Debris(42, cx, cy, 56, [SPARK[4], SPARK[3], HAZARD[3], WHITE], (1.6 * S, 3.4 * S), sizes=(1, 2, 2), gravity=0.12)
     glitch = random.Random(43)
     sheet = Sheet("explosion", BOOM, BOOM)
     frames = []
@@ -34,8 +35,8 @@ def explosion() -> Sheet:
         if i >= 3:
             for angle, dist, size in puffs:
                 px = cx + math.cos(angle) * base_r * dist
-                py = cy + math.sin(angle) * base_r * dist - (i - 3) * 0.8
-                r = size + (i - 3) * 0.7
+                py = cy + math.sin(angle) * base_r * dist - (i - 3) * 0.8 * S
+                r = size + (i - 3) * 0.7 * S
                 fade = 1 - max(0.0, (i - 6) / 4)
                 for x, y, nx, ny in f.ellipse_points(px, py, r, r):
                     shade = STEEL[3] if nx + ny < -0.3 else STEEL[2] if nx + ny < 0.4 else STEEL[1]
@@ -64,14 +65,14 @@ def explosion() -> Sheet:
         # Shock ring.
         if 1 <= i <= 5:
             ring_color = [WHITE, WHITE, CYAN[4], CYAN[3], MAGENTA[3]][i - 1]
-            f.ring(cx, cy, 9 + i * 4.5, 1.2 if i < 4 else 0.8, ring_color)
+            f.ring(cx, cy, (9 + i * 4.5) * S, (1.2 if i < 4 else 0.8) * S, ring_color)
         embers.draw(f, i, 10)
         # Corruption glitch lines.
         if 3 <= i <= 8:
-            for _ in range(3):
-                gy = glitch.randint(cy - base_r, cy + base_r)
-                gx = glitch.randint(cx - base_r, cx + base_r - 6)
-                length = glitch.randint(3, 8)
+            for _ in range(4):
+                gy = glitch.randint(int(cy - base_r), int(cy + base_r))
+                gx = glitch.randint(int(cx - base_r), int(cx + base_r - 9))
+                length = glitch.randint(4, 12)
                 color = glitch.choice([MAGENTA[3], CYAN[3], MAGENTA[4]])
                 for k in range(length):
                     f.set(gx + k, gy, color)
