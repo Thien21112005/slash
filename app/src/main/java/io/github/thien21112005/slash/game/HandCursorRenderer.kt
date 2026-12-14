@@ -5,16 +5,15 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import io.github.thien21112005.slash.R
 import io.github.thien21112005.slash.core.GameConfig
-import io.github.thien21112005.slash.core.Vec2
 import io.github.thien21112005.slash.core.TrackingStatus
+import io.github.thien21112005.slash.core.Vec2
 
 /**
- * Shows where the game thinks the hand is (a reticle) and the tracking status, centered at
- * the bottom between the camera toggle and the preview. Nothing is drawn while the camera is off.
+ * Shows where the game thinks the hand is (an animated reticle) and the tracking status on
+ * the bottom row, between the camera buttons and pause. Nothing is drawn while the camera is off.
  */
-class HandCursorRenderer(context: Context) {
+class HandCursorRenderer(context: Context, private val sprites: Sprites) {
 
-    private val statusPrefix = context.getString(R.string.hud_camera)
     private val statusLabels = mapOf(
         TrackingStatus.LOADING to context.getString(R.string.tracking_loading),
         TrackingStatus.SEARCHING to context.getString(R.string.tracking_searching),
@@ -23,44 +22,26 @@ class HandCursorRenderer(context: Context) {
         TrackingStatus.ERROR to context.getString(R.string.tracking_error),
     )
 
-    private val reticle = PixelSprite(
-        listOf(
-            "..ccc..",
-            ".c...c.",
-            "c.....c",
-            "c..w..c",
-            "c.....c",
-            ".c...c.",
-            "..ccc..",
-        ),
-        mapOf('c' to Palette.CYAN, 'w' to Palette.WHITE),
-    )
-    private val reticlePaint = Paint().apply { isAntiAlias = false }
-
+    private val spritePaint = Paint().apply {
+        isAntiAlias = false
+        isFilterBitmap = false
+    }
     private val statusPaint = PixelFont.paint(context, Palette.GREY, align = Paint.Align.CENTER)
 
     /** [cursor] is the eased hand position in play-area units (0..1), or null. */
-    fun draw(canvas: Canvas, status: TrackingStatus, cursor: Vec2?) {
+    fun draw(canvas: Canvas, status: TrackingStatus, cursor: Vec2?, nowMs: Long) {
         if (status == TrackingStatus.OFF) return
         if (cursor != null) {
-            val blurry = status == TrackingStatus.LOW_CONFIDENCE
-            reticle.draw(
-                canvas,
-                cursor.x * GameConfig.WIDTH,
-                cursor.y * GameConfig.HEIGHT,
-                reticlePaint,
-                tint = if (blurry) Palette.GREY else null,
-                alpha = if (blurry) BLURRY_ALPHA else 255,
+            val tag = if (status == TrackingStatus.LOW_CONFIDENCE) "weak" else "track"
+            sprites.cursor.drawTag(
+                canvas, tag, nowMs,
+                cursor.x * GameConfig.WIDTH, cursor.y * GameConfig.HEIGHT,
+                spritePaint, scale = CURSOR_SCALE,
             )
         }
         val label = statusLabels[status] ?: return
         statusPaint.color = statusColor(status)
-        canvas.drawText(
-            "$statusPrefix: $label",
-            GameConfig.WIDTH / 2f,
-            GameConfig.HEIGHT - STATUS_BOTTOM,
-            statusPaint,
-        )
+        canvas.drawText(label, STATUS_X, GameConfig.HEIGHT - STATUS_BOTTOM, statusPaint)
     }
 
     private fun statusColor(status: TrackingStatus): Int = when (status) {
@@ -71,7 +52,10 @@ class HandCursorRenderer(context: Context) {
     }
 
     private companion object {
-        const val BLURRY_ALPHA = 160
-        const val STATUS_BOTTOM = 8f
+        const val CURSOR_SCALE = 2f
+
+        /** Middle of the free space between the lens button and pause. */
+        const val STATUS_X = (HudButtons.MARGIN * 2 + HudButtons.SIZE * 2 + HudButtons.GAP + GameConfig.WIDTH - HudButtons.MARGIN - HudButtons.SIZE) / 2f
+        const val STATUS_BOTTOM = 20f
     }
 }

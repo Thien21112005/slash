@@ -11,4 +11,5 @@ object Palette {
     const val GREY = 0xFF6B6680.toInt()
     const val TEXT = 0xFFE8E6F0.toInt()
     const val WHITE = 0xFFFFFFFF.toInt()
+    const val PANEL_PRESSED = 0xFF2A1240.toInt()
 }

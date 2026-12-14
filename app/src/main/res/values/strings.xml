@@ -3,6 +3,8 @@
     <string name="app_name" translatable="false">SLASH.exe</string>
     <string name="tagline">YOUR HAND IS THE WEAPON</string>
     <string name="hud_score">SCORE</string>
+    <string name="hud_accuracy">ACCURACY</string>
+    <string name="hint_camera">TURN ON THE CAMERA TO USE YOUR HAND</string>
     <string name="prompt_start">TAP TO START</string>
     <string name="prompt_paused">PAUSED</string>
     <string name="prompt_resume">TAP TO RESUME</string>
@@ -18,7 +20,6 @@
     <string name="camera_denied_message">Camera access was denied. You can keep playing with touch, or allow the camera in Settings.</string>
     <string name="camera_open_settings">Open settings</string>
     <string name="camera_play_with_touch">Play with touch</string>
-    <string name="hud_camera" translatable="false">CAMERA</string>
     <string name="tracking_loading">LOADING</string>
     <string name="tracking_searching">LOOKING FOR HAND</string>
     <string name="tracking_found">HAND FOUND</string>

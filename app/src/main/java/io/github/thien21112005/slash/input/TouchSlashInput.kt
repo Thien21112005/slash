@@ -7,15 +7,18 @@ import io.github.thien21112005.slash.core.SlashEvent
 import io.github.thien21112005.slash.core.SlashSource
 import io.github.thien21112005.slash.core.Vec2
 import io.github.thien21112005.slash.core.Viewport
+import io.github.thien21112005.slash.game.HudButtons
 import kotlin.math.sqrt
 
 /**
  * Touch fallback (doc §03.3): turns a finger drag into [SlashEvent] segments in game
- * coordinates, and a short touch without movement into a [InputCommand.Tap].
+ * coordinates, and a short touch without movement into a [InputCommand.Tap]. A touch that
+ * starts on a HUD button only presses that button, so it never slashes.
  * Only the first finger is tracked. Runs on the UI thread.
  */
 class TouchSlashInput(
     private val queue: InputQueue,
+    private val buttons: HudButtons,
     private val viewport: () -> Viewport?,
 ) : View.OnTouchListener {
 
@@ -33,6 +36,11 @@ class TouchSlashInput(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val p = vp.toGame(event.x, event.y)
+                buttons.pressed = buttons.at(p)
+                if (buttons.pressed != null) {
+                    tracking = false
+                    return true
+                }
                 tracking = true
                 movedPastSlop = false
                 downX = p.x
@@ -41,14 +49,24 @@ class TouchSlashInput(
                 lastY = p.y
                 lastTimeMs = event.eventTime
             }
-            MotionEvent.ACTION_MOVE -> if (tracking) {
+            MotionEvent.ACTION_MOVE -> if (buttons.pressed != null) {
+                // Sliding off a button cancels it, as with system buttons.
+                if (buttons.at(vp.toGame(event.x, event.y)) != buttons.pressed) buttons.pressed = null
+            } else if (tracking) {
                 // Batched intermediate points keep fast swipes accurate.
                 for (i in 0 until event.historySize) {
                     segmentTo(vp.toGame(event.getHistoricalX(i), event.getHistoricalY(i)), event.getHistoricalEventTime(i))
                 }
                 segmentTo(vp.toGame(event.x, event.y), event.eventTime)
             }
-            MotionEvent.ACTION_UP -> if (tracking) {
+            MotionEvent.ACTION_UP -> if (buttons.pressed != null) {
+                val button = buttons.pressed
+                buttons.pressed = null
+                if (button != null && buttons.at(vp.toGame(event.x, event.y)) == button) {
+                    queue.offer(InputCommand.Press(button))
+                    view.performClick()
+                }
+            } else if (tracking) {
                 segmentTo(vp.toGame(event.x, event.y), event.eventTime)
                 tracking = false
                 if (!movedPastSlop) {
@@ -56,7 +74,10 @@ class TouchSlashInput(
                     view.performClick()
                 }
             }
-            MotionEvent.ACTION_CANCEL -> tracking = false
+            MotionEvent.ACTION_CANCEL -> {
+                tracking = false
+                buttons.pressed = null
+            }
         }
         return true
     }

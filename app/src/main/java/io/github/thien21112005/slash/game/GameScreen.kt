@@ -33,10 +33,14 @@ interface LoopTarget {
  * The playing screen: applies queued input to the [GameWorld] and draws it.
  * [update] and [draw] run on the game loop thread only; input arrives through [input].
  */
-class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
+class GameScreen(
+    context: Context,
+    private val input: InputQueue,
+    private val buttons: HudButtons,
+) : LoopTarget {
 
     private val world = GameWorld()
-    private val renderer = GameRenderer(context)
+    private val renderer = GameRenderer(context, buttons)
 
     val viewport: Viewport? get() = renderer.viewport
 
@@ -47,6 +51,10 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
     /** Upright camera frames to draw behind the game; set from the UI thread. */
     @Volatile
     var cameraFrames: FrameExchange? = null
+
+    /** Set from the UI thread; called on the loop thread when a camera button is pressed. */
+    @Volatile
+    var cameraControls: CameraControls? = null
 
     private var camera: Bitmap? = null
 
@@ -91,10 +99,26 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
             when (command) {
                 is InputCommand.Slash -> slash(command.event)
                 InputCommand.Tap -> if (world.phase == Phase.PAUSED) world.resume() else world.startOrRestart()
+                is InputCommand.Press -> press(command.button)
             }
         }
         world.update(dtSeconds)
+        buttons.cameraOn = handStatus != TrackingStatus.OFF
+        buttons.runActive = world.phase == Phase.PLAYING || world.phase == Phase.PAUSED
+        buttons.paused = world.phase == Phase.PAUSED
         if (world.phase != Phase.PAUSED) renderer.effects.update(dtSeconds)
+    }
+
+    private fun press(button: HudButton) {
+        when (button) {
+            HudButton.PAUSE -> when (world.phase) {
+                Phase.PLAYING -> world.pause()
+                Phase.PAUSED -> world.resume()
+                else -> Unit
+            }
+            HudButton.CAMERA -> cameraControls?.toggleCamera()
+            HudButton.SWITCH_LENS -> cameraControls?.switchLens()
+        }
     }
 
     /**

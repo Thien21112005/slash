@@ -18,9 +18,9 @@ import io.github.thien21112005.slash.core.hand.CameraFit
  * Draws the game into a fixed 360x640 bitmap, then scales it to the screen with
  * nearest-neighbor filtering so pixel art stays crisp. With the camera on, the camera
  * image covers the whole screen under a dark tint and the game frame is transparent.
- * Layer order: camera or background, entities, trail, HUD, hand cursor.
+ * Layer order: camera or backdrop, entities, effects, trail, HUD, hand cursor.
  */
-class GameRenderer(context: Context) {
+class GameRenderer(context: Context, buttons: HudButtons) {
 
     private val frame: Bitmap = createBitmap(GameConfig.WIDTH, GameConfig.HEIGHT)
     private val frameCanvas = Canvas(frame)
@@ -38,8 +38,8 @@ class GameRenderer(context: Context) {
     val trail = TrailRenderer()
     private val entities = EntityRenderer(sprites)
     val effects = EffectRenderer(context, sprites)
-    private val hud = HudRenderer(context)
-    private val cursorRenderer = HandCursorRenderer(context)
+    private val hud = HudRenderer(context, sprites, buttons)
+    private val cursorRenderer = HandCursorRenderer(context, sprites)
     private val debugOverlay = DebugOverlayRenderer(context)
 
     private val blitPaint = Paint().apply {
@@ -49,7 +49,7 @@ class GameRenderer(context: Context) {
     }
     private val gridPaint = Paint().apply {
         color = Palette.CYAN
-        alpha = GRID_ALPHA
+        alpha = CAMERA_GRID_ALPHA
         strokeWidth = 1f
     }
     private val tintPaint = Paint().apply {
@@ -95,7 +95,7 @@ class GameRenderer(context: Context) {
         effects.draw(frameCanvas)
         trail.draw(frameCanvas, nowMs)
         hud.draw(frameCanvas, world, nowMs)
-        cursorRenderer.draw(frameCanvas, handStatus, handCursor)
+        cursorRenderer.draw(frameCanvas, handStatus, handCursor, nowMs)
         if (debug != null) debugOverlay.draw(frameCanvas, debug)
 
         screen.drawColor(Palette.BG)
@@ -116,14 +116,13 @@ class GameRenderer(context: Context) {
 
     /** A faint grid and border over the camera keep the play area readable. */
     private fun drawCameraGrid(c: Canvas) {
-        gridPaint.alpha = CAMERA_GRID_ALPHA
         drawGrid(c)
-        gridPaint.alpha = GRID_ALPHA
     }
 
+    /** Without the camera, the drawn cyberspace backdrop fills the frame. */
     private fun drawBackground(c: Canvas) {
         c.drawColor(Palette.BG)
-        drawGrid(c)
+        sprites.background.draw(c, 0, GameConfig.WIDTH / 2f, GameConfig.HEIGHT / 2f, blitPaint)
     }
 
     private fun drawGrid(c: Canvas) {
@@ -144,7 +143,6 @@ class GameRenderer(context: Context) {
 
     private companion object {
         const val GRID_STEP = 32f
-        const val GRID_ALPHA = 30
         const val CAMERA_GRID_ALPHA = 16
         const val CAMERA_TINT_ALPHA = 110
     }

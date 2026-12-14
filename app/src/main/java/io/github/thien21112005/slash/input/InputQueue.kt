@@ -1,6 +1,7 @@
 package io.github.thien21112005.slash.input
 
 import io.github.thien21112005.slash.core.SlashEvent
+import io.github.thien21112005.slash.game.HudButton
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /** Something the player did, produced on the UI (or tracking) thread. */
@@ -9,6 +10,9 @@ sealed interface InputCommand {
 
     /** A short touch without movement: starts or restarts a run. */
     data object Tap : InputCommand
+
+    /** A HUD button was pressed and released. */
+    data class Press(val button: HudButton) : InputCommand
 }
 
 /**

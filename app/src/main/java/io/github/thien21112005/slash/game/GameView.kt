@@ -19,13 +19,14 @@ class GameView @JvmOverloads constructor(
 ) : SurfaceView(context, attrs), SurfaceHolder.Callback {
 
     private val input = InputQueue()
-    private val screen = GameScreen(context, input)
+    private val buttons = HudButtons()
+    private val screen = GameScreen(context, input, buttons)
     private var loop: GameLoop? = null
 
     init {
         holder.addCallback(this)
         isFocusable = true
-        setOnTouchListener(TouchSlashInput(input) { screen.viewport })
+        setOnTouchListener(TouchSlashInput(input, buttons) { screen.viewport })
     }
 
     /** Where hand positions come from; [io.github.thien21112005.slash.core.hand.NoHandFeed] when off. */
@@ -40,6 +41,13 @@ class GameView @JvmOverloads constructor(
         get() = screen.cameraFrames
         set(value) {
             screen.cameraFrames = value
+        }
+
+    /** Receives the camera and lens buttons; called on the game loop thread. */
+    var cameraControls: CameraControls?
+        get() = screen.cameraControls
+        set(value) {
+            screen.cameraControls = value
         }
 
     override fun performClick(): Boolean = super.performClick()
