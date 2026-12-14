@@ -46,9 +46,18 @@ object GameConfig {
         const val EDGE_MARGIN = 0.1f
     }
 
+    /** One Euro filter on hand positions (play-area units, seconds). */
     object Smoothing {
-        const val ALPHA = 0.5f
+        /** Cutoff while the hand is still, in Hz: lower removes more jitter. */
+        const val MIN_CUTOFF = 1.0f
+        /** How fast the cutoff rises with speed: higher means less lag when moving fast. */
+        const val BETA = 5.0f
+        /** Cutoff for the speed estimate, in Hz. */
+        const val D_CUTOFF = 1.0f
+        /** After a longer gap (hand lost), the next sample is taken as-is. */
         const val RESET_AFTER_MS = 250L
+        /** EMA weight of the older smoother. */
+        const val ALPHA = 0.5f
     }
 
     object Tracking {
