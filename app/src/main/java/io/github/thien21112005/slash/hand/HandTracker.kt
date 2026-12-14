@@ -18,7 +18,9 @@ import io.github.thien21112005.slash.core.HandSample
 import io.github.thien21112005.slash.core.TrackingStatus
 import io.github.thien21112005.slash.core.Vec2
 import io.github.thien21112005.slash.core.hand.CoordinateMapper
+import io.github.thien21112005.slash.core.hand.HandCandidate
 import io.github.thien21112005.slash.core.hand.HandFeed
+import io.github.thien21112005.slash.core.hand.HandSelector
 import io.github.thien21112005.slash.core.hand.HandSmoother
 import io.github.thien21112005.slash.core.hand.PalmCenter
 import java.util.concurrent.ExecutorService
@@ -57,6 +59,8 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
 
     // Owned by the MediaPipe result thread.
     private val smoother = HandSmoother()
+    private val selector = HandSelector()
+    private var resultSession = -1
 
     override fun latestSample(): HandSample? {
         val latest = sample.get() ?: return null
@@ -131,7 +135,7 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
                     .build(),
             )
             .setRunningMode(RunningMode.LIVE_STREAM)
-            .setNumHands(1)
+            .setNumHands(GameConfig.Tracking.MAX_HANDS)
             .setMinHandDetectionConfidence(GameConfig.Tracking.MIN_DETECTION_CONFIDENCE)
             .setMinHandPresenceConfidence(GameConfig.Tracking.MIN_PRESENCE_CONFIDENCE)
             .setMinTrackingConfidence(GameConfig.Tracking.MIN_TRACKING_CONFIDENCE)
@@ -141,14 +145,26 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
 
     private fun onResult(result: HandLandmarkerResult, current: Int) {
         if (current != session) return
-        val landmarks = result.landmarks().firstOrNull()
-        if (landmarks == null || landmarks.size < HAND_LANDMARKS) {
+        if (current != resultSession) {
+            resultSession = current
+            selector.reset()
+            smoother.reset()
+        }
+        val hands = result.landmarks()
+        val candidates = hands.mapIndexedNotNull { i, landmarks ->
+            if (landmarks.size < HAND_LANDMARKS) return@mapIndexedNotNull null
+            val palm = PalmCenter.of { j -> landmarks[j].let { Vec2(it.x(), it.y()) } }
+            val score = result.handedness().getOrNull(i)?.firstOrNull()?.score() ?: 0f
+            HandCandidate(palm, score)
+        }
+        val chosen = selector.select(candidates)
+        if (chosen == null) {
             sample.set(null)
             status = TrackingStatus.SEARCHING
             return
         }
-        val confidence = result.handedness().firstOrNull()?.firstOrNull()?.score() ?: 0f
-        val palm = PalmCenter.of { i -> landmarks[i].let { Vec2(it.x(), it.y()) } }
+        val palm = candidates[chosen].position
+        val confidence = candidates[chosen].score
         val mapped = CoordinateMapper.toPlayArea(palm.x, palm.y)
         val smoothed = smoother.smooth(mapped.x, mapped.y, result.timestampMs())
         sample.set(HandSample(smoothed.x, smoothed.y, result.timestampMs(), confidence))
