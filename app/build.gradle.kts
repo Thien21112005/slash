@@ -1,5 +1,7 @@
 import com.android.build.api.artifact.SingleArtifact
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.net.URI
+import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.android.application)
@@ -104,7 +106,7 @@ abstract class DownloadVerifiedAssetTask : DefaultTask() {
         if (target.isFile && sha256Of(target) == sha256.get()) return
         target.parentFile.mkdirs()
         val partial = target.resolveSibling("${target.name}.part")
-        java.net.URI(url.get()).toURL().openStream().use { input ->
+        URI(url.get()).toURL().openStream().use { input ->
             partial.outputStream().use { input.copyTo(it) }
         }
         val actual = sha256Of(partial)
@@ -117,7 +119,7 @@ abstract class DownloadVerifiedAssetTask : DefaultTask() {
     }
 
     private fun sha256Of(file: File): String {
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().use { input ->
             val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
             while (true) {
