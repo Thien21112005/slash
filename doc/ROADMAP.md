@@ -103,15 +103,17 @@ Hai track chạy song song (xem mục 10):
 
 ## M2. Hand tracking
 
+> Plan chi tiết: [plans/M2-hand-tracking.md](plans/M2-hand-tracking.md).
+
 **Mục tiêu:** bàn tay được theo dõi ổn định trong vùng chơi. Chưa cần chém.
 
 ### Tasks
-- [ ] Thêm dependency CameraX + MediaPipe `tasks-vision`; tải `hand_landmarker.task` vào `app/src/main/assets/`; thêm keep rules R8 nếu cần.
+- [ ] Thêm dependency CameraX + MediaPipe `tasks-vision` 0.10.26.1 (bản 1.x cần `minSdk 28`); task Gradle tải `hand_landmarker.task` (pin SHA-256) vào assets; gỡ quyền mạng do telemetry của MediaPipe kéo vào, CI kiểm tra.
 - [ ] Khai báo `CAMERA` trong manifest; **chỉ xin quyền sau khi người chơi bấm nút** (§03.5); xử lý cả trường hợp từ chối và "không hỏi lại".
-- [ ] Màn Camera Setup: preview cục bộ (`PreviewView`), hướng dẫn đặt máy, nút Bật camera / Chơi bằng cảm ứng / Tắt camera, câu giải thích quyền riêng tư.
+- [ ] Overlay trên màn chơi: nút Bật/Tắt camera, preview cục bộ nhỏ (`PreviewView`), hộp thoại giải thích quyền riêng tư trước khi xin quyền; cảm ứng luôn dùng được.
 - [ ] `CameraController`: bind CameraX theo lifecycle, `ImageAnalysis` với `STRATEGY_KEEP_ONLY_LATEST` (không bao giờ infer hai lần cùng một frame), độ phân giải khoảng 640x480.
-- [ ] `HandTracker`: `HandLandmarker` ở chế độ `LIVE_STREAM`, `numHands = 2` (để tự chọn tay ổn định), thử GPU delegate rồi fallback về CPU.
-- [ ] `CoordinateMapper`: xoay theo `rotationDegrees`, lật gương cho camera trước, bỏ lề, clamp (logic thuần trong `:core`, có unit test).
+- [ ] `HandTracker`: `HandLandmarker` ở chế độ `LIVE_STREAM`, `numHands = 1` (chọn tay ổn định khi có hai tay để M3), thử GPU delegate rồi fallback về CPU.
+- [ ] Xoay ảnh theo `rotationDegrees` và lật gương camera trước trong `HandTracker`; `CoordinateMapper` (bỏ lề, clamp) nằm trong `:core`, có unit test.
 - [ ] `HandSmoother` (EMA) trong `:core`, có unit test.
 - [ ] Đưa sample mới nhất sang game thread (lock-free), vẽ cursor tay, chỉ báo trạng thái tracking.
 - [ ] App xuống nền thì camera dừng (CameraX bind theo lifecycle), lên lại thì chạy tiếp.
