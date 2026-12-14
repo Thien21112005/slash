@@ -153,7 +153,7 @@ class GameScreen(
         val length = hypot(dx, dy)
         val dirX = if (length > 0f) dx / length else 1f
         val dirY = if (length > 0f) dy / length else 0f
-        for (entity in world.onSlash(event)) renderer.effects.onHit(entity, dirX, dirY)
+        for (hit in world.onSlash(event)) renderer.effects.onHit(hit.entity, dirX, dirY, hit.score?.points)
     }
 
     override fun draw(canvas: Canvas) {

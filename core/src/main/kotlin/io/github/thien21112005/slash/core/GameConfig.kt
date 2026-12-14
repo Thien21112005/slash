@@ -117,9 +117,15 @@ object GameConfig {
     }
 
     object Combo {
-        const val WINDOW_MS = 800L
-        const val STEP = 3
+        /** Hits per multiplier step: x2 at a streak of 5, x3 at 10, ... */
+        const val STEP = 5
         const val MAX_MULTIPLIER = 5
+
+        /** Hits this close together count as one swing. */
+        const val MULTI_WINDOW_MS = 250L
+
+        /** Extra points for each target after the first in one swing. */
+        const val MULTI_BONUS = 10
     }
 
     object Caps {

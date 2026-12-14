@@ -138,6 +138,41 @@ class GameWorldTest {
     }
 
     @Test
+    fun `a missed target or a bomb breaks the streak`() {
+        val w = GameWorld(seed = 1)
+        w.startPlaying()
+        w.place(EntityKind.BYTE_BUG, y = 100f)
+        w.onSlash(horizontalSlash(100f))
+        assertEquals(1, w.combo.streak)
+        w.add(Entity(77, EntityKind.BYTE_BUG, x = GameConfig.WIDTH / 2f, y = GameConfig.HEIGHT + 20f, vx = 0f, vy = 10f))
+        w.update(1f / 60f)
+        assertEquals(0, w.combo.streak)
+        assertEquals(1, w.missedLastUpdate.size)
+        w.update(1f / 60f)
+        assertTrue(w.missedLastUpdate.isEmpty())
+
+        w.place(EntityKind.BYTE_BUG, y = 300f)
+        w.onSlash(horizontalSlash(300f))
+        w.place(EntityKind.CORRUPTED_BOMB, y = 400f)
+        val hits = w.onSlash(horizontalSlash(400f))
+        assertEquals(null, hits.single().score)
+        assertEquals(0, w.combo.streak)
+        assertEquals(1, w.combo.bestStreak)
+    }
+
+    @Test
+    fun `two targets in one slash score a multi-slash bonus`() {
+        val w = GameWorld(seed = 1)
+        w.startPlaying()
+        // Side by side on one horizontal line.
+        w.add(Entity(90, EntityKind.BYTE_BUG, x = 100f, y = 250f, vx = 0f, vy = 0f))
+        w.add(Entity(91, EntityKind.BYTE_BUG, x = 260f, y = 250f, vx = 0f, vy = 0f))
+        val hits = w.onSlash(horizontalSlash(250f))
+        assertEquals(listOf(1, 2), hits.map { it.score?.burst })
+        assertEquals(10 + 10 + GameConfig.Combo.MULTI_BONUS, w.score.score)
+    }
+
+    @Test
     fun `missed targets count against accuracy only`() {
         val w = GameWorld(seed = 1)
         w.startPlaying()

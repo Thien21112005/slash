@@ -70,8 +70,11 @@ class EffectRenderer(context: Context, private val sprites: Sprites) {
         shakeUntilMs = 0L
     }
 
-    /** Spawns the effects for [entity] just cut by a slash along ([dirX], [dirY]). */
-    fun onHit(entity: Entity, dirX: Float, dirY: Float) {
+    /**
+     * Spawns the effects for [entity] just cut by a slash along ([dirX], [dirY]); [points]
+     * is what it scored, null for a bomb.
+     */
+    fun onHit(entity: Entity, dirX: Float, dirY: Float, points: Int?) {
         val angle = Math.toDegrees(atan2(dirY, dirX).toDouble()).toFloat()
         flashes += Flash(sprites.slashHit, "hit", entity.x, entity.y, angle, clockMs)
         flashes += Flash(sprites.spark, "burst", entity.x, entity.y, 0f, clockMs)
@@ -88,8 +91,9 @@ class EffectRenderer(context: Context, private val sprites: Sprites) {
         burst(entity.x, entity.y, dirX, dirY, colors, count, if (entity.kind.isHazard) 260f else 170f)
         if (entity.kind.isHazard) {
             shakeUntilMs = clockMs + SHAKE_MS
-        } else {
-            popups += Popup("+${entity.kind.points}", entity.x, entity.y - entity.radius, colors[0], clockMs)
+        }
+        if (points != null) {
+            popups += Popup("+$points", entity.x, entity.y - entity.radius, colors[0], clockMs)
         }
     }
 

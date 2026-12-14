@@ -3,6 +3,8 @@ package io.github.thien21112005.slash.core
 import io.github.thien21112005.slash.core.entity.Entity
 import io.github.thien21112005.slash.core.entity.EntityState
 import io.github.thien21112005.slash.core.system.CollisionSystem
+import io.github.thien21112005.slash.core.system.ComboSystem
+import io.github.thien21112005.slash.core.system.HitScore
 import io.github.thien21112005.slash.core.system.LivesSystem
 import io.github.thien21112005.slash.core.system.Phase
 import io.github.thien21112005.slash.core.system.RunState
@@ -24,6 +26,12 @@ class GameWorld(seed: Long = System.nanoTime()) {
     val run = RunState()
     val score = ScoreSystem()
     val lives = LivesSystem()
+    val combo = ComboSystem()
+
+    private val missed = ArrayList<Entity>()
+
+    /** Regular targets that fell away during the last [update], for feedback. */
+    val missedLastUpdate: List<Entity> get() = missed
 
     /** Entities currently on screen, including ones playing their hit effect. */
     val entities: List<Entity> get() = live
@@ -62,6 +70,8 @@ class GameWorld(seed: Long = System.nanoTime()) {
         spawner.reset()
         score.reset()
         lives.reset()
+        combo.reset()
+        missed.clear()
         elapsedSec = 0f
         countdownSec = 0f
         run.reset()
@@ -72,6 +82,7 @@ class GameWorld(seed: Long = System.nanoTime()) {
     fun resume() = run.resume()
 
     fun update(dt: Float) {
+        missed.clear()
         if (run.phase == Phase.COUNTDOWN) {
             countdownSec -= dt
             if (countdownSec <= 0f) {
@@ -89,24 +100,41 @@ class GameWorld(seed: Long = System.nanoTime()) {
         if (phase == Phase.PLAYING || phase == Phase.OVER) {
             for (entity in live) {
                 entity.update(dt, GameConfig.Spawn.GRAVITY)
-                if (entity.state == EntityState.DONE && entity.missed) score.onTargetMissed(entity.kind)
+                if (entity.state == EntityState.DONE && entity.missed) onMissed(entity)
             }
             live.removeAll { it.state == EntityState.DONE }
         }
     }
 
-    /** Applies a slash. Ignored unless a run is in progress. Returns the entities hit. */
-    fun onSlash(slash: SlashEvent): List<Entity> {
+    private fun onMissed(entity: Entity) {
+        score.onTargetMissed(entity.kind)
+        if (!entity.kind.isHazard && run.phase == Phase.PLAYING) {
+            combo.breakStreak()
+            missed += entity
+        }
+    }
+
+    /**
+     * Applies a slash. Ignored unless a run is in progress. Returns what was hit; [Hit.score]
+     * is null for bombs.
+     */
+    fun onSlash(slash: SlashEvent): List<Hit> {
         if (run.phase != Phase.PLAYING) return emptyList()
-        val hits = CollisionSystem.process(slash, live)
-        for (entity in hits) {
+        val entities = CollisionSystem.process(slash, live)
+        val hits = ArrayList<Hit>(entities.size)
+        val timeMs = (elapsedSec * 1000f).toLong()
+        for (entity in entities) {
             if (entity.kind.isHazard) {
+                combo.breakStreak()
+                hits += Hit(entity, null)
                 if (lives.loseLife()) {
                     run.end()
                     break
                 }
             } else {
-                score.onTargetHit(entity.kind)
+                val earned = combo.onHit(entity.kind.points, timeMs)
+                score.onTargetHit(entity.kind, earned.points)
+                hits += Hit(entity, earned)
             }
         }
         return hits
@@ -117,3 +145,6 @@ class GameWorld(seed: Long = System.nanoTime()) {
         live += entity
     }
 }
+
+/** One entity cut by a slash, and what it scored (null for a bomb). */
+data class Hit(val entity: Entity, val score: HitScore?)
