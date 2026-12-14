@@ -3,6 +3,8 @@
     <string name="tagline">BÀN TAY LÀ VŨ KHÍ</string>
     <string name="hud_score">ĐIỂM</string>
     <string name="hud_accuracy">CHÍNH XÁC</string>
+    <string name="hud_streak">CHUỖI</string>
+    <string name="hud_best_streak">CHUỖI DÀI NHẤT</string>
     <string name="hint_camera">BẬT CAMERA ĐỂ CHÉM BẰNG TAY</string>
     <string name="prompt_start">CHẠM ĐỂ BẮT ĐẦU</string>
     <string name="prompt_paused">TẠM DỪNG</string>

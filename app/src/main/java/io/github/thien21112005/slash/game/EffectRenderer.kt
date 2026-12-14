@@ -27,7 +27,11 @@ class EffectRenderer(private val sprites: Sprites) {
 
     private class Popup(val text: String, val x: Float, val y: Float, val color: PixelDigits.Color, val startMs: Long)
 
+    /** A word banner; [suffix] is drawn after it in pink digits (the combo multiplier). */
+    private class Banner(val tag: String, val x: Float, val y: Float, val suffix: String?, val startMs: Long)
+
     private val flashes = ArrayList<Flash>()
+    private val banners = ArrayList<Banner>()
     private val particles = ArrayList<Particle>()
     private val popups = ArrayList<Popup>()
     private val random = Random(System.nanoTime())
@@ -58,12 +62,14 @@ class EffectRenderer(private val sprites: Sprites) {
         }
         flashes.removeAll { it.sheet.info.isFinished(it.tag, clockMs - it.startMs) }
         popups.removeAll { clockMs - it.startMs >= POPUP_MS }
+        banners.removeAll { clockMs - it.startMs >= sprites.banners.info.durationMs(it.tag) + BANNER_HOLD_MS }
     }
 
     fun clear() {
         flashes.clear()
         particles.clear()
         popups.clear()
+        banners.clear()
         shakeUntilMs = 0L
     }
 
@@ -94,6 +100,31 @@ class EffectRenderer(private val sprites: Sprites) {
             popups += Popup("+$points", entity.x, entity.y - entity.radius, color, clockMs)
         }
     }
+
+    /** Several targets cut in one swing: DOUBLE, TRIPLE, then MULTI, near the last one. */
+    fun onMultiSlash(count: Int, x: Float, y: Float) {
+        val tag = when (count) {
+            2 -> "double"
+            3 -> "triple"
+            else -> "multi"
+        }
+        // One banner per swing: a bigger count replaces the smaller one.
+        banners.removeAll { it.tag == "double" || it.tag == "triple" || it.tag == "multi" }
+        banners += Banner(tag, clampX(x), (y - 44f).coerceAtLeast(BANNER_TOP), null, clockMs)
+    }
+
+    /** The multiplier went up. */
+    fun onComboUp(multiplier: Int) {
+        banners.removeAll { it.tag == "combo" }
+        banners += Banner("combo", GameConfig.WIDTH / 2f - 14f, COMBO_Y, "x$multiplier", clockMs)
+    }
+
+    /** A regular target fell off the bottom. */
+    fun onMiss(x: Float) {
+        banners += Banner("miss", clampX(x), GameConfig.HEIGHT - MISS_BOTTOM, null, clockMs)
+    }
+
+    private fun clampX(x: Float): Float = x.coerceIn(BANNER_HALF_WIDTH, GameConfig.WIDTH - BANNER_HALF_WIDTH)
 
     private fun burst(x: Float, y: Float, dirX: Float, dirY: Float, colors: IntArray, count: Int, speed: Float) {
         repeat(count) {
@@ -138,6 +169,18 @@ class EffectRenderer(private val sprites: Sprites) {
         for (f in flashes) {
             f.sheet.drawTag(canvas, f.tag, clockMs - f.startMs, f.x, f.y, spritePaint, loop = false, rotationDeg = f.rotation)
         }
+        for (b in banners) {
+            val sheet = sprites.banners
+            val age = clockMs - b.startMs
+            val total = sheet.info.durationMs(b.tag)
+            val alpha = if (age <= total) 255 else (255 * (1f - (age - total).toFloat() / BANNER_HOLD_MS)).toInt().coerceIn(0, 255)
+            // Banners float up a little while they hold.
+            val y = floor(b.y - (age.coerceAtMost(total + BANNER_HOLD_MS) * BANNER_RISE / (total + BANNER_HOLD_MS)))
+            sheet.drawTag(canvas, b.tag, age, b.x, y, spritePaint, loop = false, alpha = alpha)
+            if (b.suffix != null) {
+                sprites.bigDigits.draw(canvas, b.suffix, b.x + 34f, y, PixelDigits.Color.PINK, spritePaint, PixelDigits.Align.LEFT, alpha)
+            }
+        }
         for (p in popups) {
             val t = (clockMs - p.startMs).toFloat() / POPUP_MS
             // Pops in at double size, then rises and fades.
@@ -155,6 +198,12 @@ class EffectRenderer(private val sprites: Sprites) {
         const val POPUP_MS = 700L
         const val POPUP_RISE = 28f
         const val POP_FRACTION = 0.12f
+        const val BANNER_HOLD_MS = 450L
+        const val BANNER_RISE = 10f
+        const val BANNER_HALF_WIDTH = 64f
+        const val BANNER_TOP = 70f
+        const val COMBO_Y = 96f
+        const val MISS_BOTTOM = 80f
         const val SHAKE_MS = 320L
         const val SHAKE_PX = 5f
 

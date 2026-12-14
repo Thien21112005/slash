@@ -7,6 +7,7 @@ import io.github.thien21112005.slash.R
 import io.github.thien21112005.slash.core.GameConfig
 import io.github.thien21112005.slash.core.GameWorld
 import io.github.thien21112005.slash.core.system.Phase
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
@@ -18,6 +19,8 @@ class HudRenderer(context: Context, private val sprites: Sprites, private val bu
 
     private val scoreLabel = context.getString(R.string.hud_score)
     private val accuracyLabel = context.getString(R.string.hud_accuracy)
+    private val streakLabel = context.getString(R.string.hud_streak)
+    private val bestStreakLabel = context.getString(R.string.hud_best_streak)
     private val tagline = context.getString(R.string.tagline)
     private val promptStart = context.getString(R.string.prompt_start)
     private val promptPaused = context.getString(R.string.prompt_paused)
@@ -31,6 +34,7 @@ class HudRenderer(context: Context, private val sprites: Sprites, private val bu
         isFilterBitmap = false
     }
     private val labelPaint = PixelFont.paint(context, Palette.GREY)
+    private val centerLabelPaint = PixelFont.paint(context, Palette.GREY, align = Paint.Align.CENTER)
     private val taglinePaint = PixelFont.paint(context, Palette.MAGENTA, align = Paint.Align.CENTER)
     private val headlinePaint = PixelFont.paint(context, Palette.HAZARD, PixelFont.LARGE, Paint.Align.CENTER)
     private val bodyPaint = PixelFont.paint(context, Palette.TEXT, align = Paint.Align.CENTER)
@@ -50,6 +54,7 @@ class HudRenderer(context: Context, private val sprites: Sprites, private val bu
         if (world.phase != Phase.READY) {
             drawScore(canvas, world.score.score)
             drawHearts(canvas, world.lives.max, nowMs)
+            drawStreak(canvas, world.combo.streak, world.combo.multiplier)
         }
 
         val blinkOn = (nowMs / BLINK_MS) % 2 == 0L
@@ -68,15 +73,28 @@ class HudRenderer(context: Context, private val sprites: Sprites, private val bu
             }
             Phase.OVER -> {
                 dim(canvas, w, h)
-                panel(canvas, w / 2f, h / 2f, PANEL_WIDTH, 176f, Palette.HAZARD)
-                canvas.drawText(promptGameOver, w / 2f, h / 2f - 44f, headlinePaint)
-                canvas.drawText(scoreLabel, w / 2f, h / 2f - 18f, bodyPaint)
-                sprites.bigDigits.draw(canvas, world.score.score.toString(), w / 2f, h / 2f + 2f, PixelDigits.Color.GOLD, spritePaint)
+                panel(canvas, w / 2f, h / 2f, PANEL_WIDTH, 200f, Palette.HAZARD)
+                canvas.drawText(promptGameOver, w / 2f, h / 2f - 56f, headlinePaint)
+                canvas.drawText(scoreLabel, w / 2f, h / 2f - 30f, bodyPaint)
+                sprites.bigDigits.draw(canvas, world.score.score.toString(), w / 2f, h / 2f - 10f, PixelDigits.Color.GOLD, spritePaint)
                 val accuracy = (world.score.accuracy * 100f).roundToInt()
-                canvas.drawText("$accuracyLabel $accuracy%", w / 2f, h / 2f + 34f, bodyPaint)
-                if (blinkOn) canvas.drawText(promptRestart, w / 2f, h / 2f + 64f, promptPaint)
+                canvas.drawText("$accuracyLabel $accuracy%", w / 2f, h / 2f + 22f, bodyPaint)
+                canvas.drawText("$bestStreakLabel ${world.combo.bestStreak}", w / 2f, h / 2f + 44f, bodyPaint)
+                if (blinkOn) canvas.drawText(promptRestart, w / 2f, h / 2f + 80f, promptPaint)
             }
-            Phase.COUNTDOWN, Phase.PLAYING -> Unit
+            Phase.COUNTDOWN -> {
+                // 3, 2, 1: each number plays through its second.
+                val left = world.countdownSec
+                val number = ceil(left).toInt().coerceIn(1, 3)
+                val intoSecond = ((number - left) * 1000f).toLong()
+                sprites.countdown.drawTag(canvas, number.toString(), intoSecond, w / 2f, h * 0.42f, spritePaint, loop = false)
+            }
+            Phase.PLAYING -> {
+                val sinceGo = (world.elapsedSec * 1000f).toLong()
+                if (!sprites.countdown.info.isFinished("go", sinceGo)) {
+                    sprites.countdown.drawTag(canvas, "go", sinceGo, w / 2f, h * 0.42f, spritePaint, loop = false)
+                }
+            }
         }
         drawButtons(canvas)
     }
@@ -84,6 +102,19 @@ class HudRenderer(context: Context, private val sprites: Sprites, private val bu
     private fun drawScore(canvas: Canvas, score: Int) {
         canvas.drawText(scoreLabel, MARGIN, 20f, labelPaint)
         sprites.bigDigits.draw(canvas, score.toString(), MARGIN, 40f, PixelDigits.Color.GOLD, spritePaint, PixelDigits.Align.LEFT)
+    }
+
+    /** Streak top center once it reaches 2, with the multiplier beside it. */
+    private fun drawStreak(canvas: Canvas, streak: Int, multiplier: Int) {
+        if (streak < 2) return
+        val cx = GameConfig.WIDTH / 2f
+        canvas.drawText(streakLabel, cx, 20f, centerLabelPaint)
+        val digits = streak.toString()
+        sprites.bigDigits.draw(canvas, digits, cx, 40f, PixelDigits.Color.ICE, spritePaint)
+        if (multiplier > 1) {
+            val right = cx + sprites.bigDigits.width(digits) / 2f + 3f
+            sprites.digits.draw(canvas, "x$multiplier", right, 46f, PixelDigits.Color.PINK, spritePaint, PixelDigits.Align.LEFT)
+        }
     }
 
     private fun trackHearts(lives: Int, nowMs: Long) {

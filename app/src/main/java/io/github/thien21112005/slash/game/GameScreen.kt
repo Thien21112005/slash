@@ -58,6 +58,9 @@ class GameScreen(
 
     private var camera: Bitmap? = null
 
+    /** Multiplier last announced, so each step up shows the combo banner once. */
+    private var shownMultiplier = 1
+
     // Hand state for this tick, read in update and reused by draw (same thread).
     private var handStatus = TrackingStatus.OFF
     private var hand: HandSample? = null
@@ -103,6 +106,10 @@ class GameScreen(
             }
         }
         world.update(dtSeconds)
+        for (entity in world.missedLastUpdate) renderer.effects.onMiss(entity.x)
+        val multiplier = world.combo.multiplier
+        if (multiplier > shownMultiplier) renderer.effects.onComboUp(multiplier)
+        shownMultiplier = multiplier
         buttons.cameraOn = handStatus != TrackingStatus.OFF
         buttons.runActive = world.run.isActive
         buttons.paused = world.phase == Phase.PAUSED
@@ -153,7 +160,13 @@ class GameScreen(
         val length = hypot(dx, dy)
         val dirX = if (length > 0f) dx / length else 1f
         val dirY = if (length > 0f) dy / length else 0f
-        for (hit in world.onSlash(event)) renderer.effects.onHit(hit.entity, dirX, dirY, hit.score?.points)
+        val hits = world.onSlash(event)
+        for (hit in hits) renderer.effects.onHit(hit.entity, dirX, dirY, hit.score?.points)
+        val best = hits.mapNotNull { it.score }.maxByOrNull { it.burst }
+        if (best != null && best.burst >= 2) {
+            val last = hits.last { it.score != null }.entity
+            renderer.effects.onMultiSlash(best.burst, last.x, last.y)
+        }
     }
 
     override fun draw(canvas: Canvas) {

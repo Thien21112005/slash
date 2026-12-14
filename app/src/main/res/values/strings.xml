@@ -4,6 +4,8 @@
     <string name="tagline">YOUR HAND IS THE WEAPON</string>
     <string name="hud_score">SCORE</string>
     <string name="hud_accuracy">ACCURACY</string>
+    <string name="hud_streak">STREAK</string>
+    <string name="hud_best_streak">BEST STREAK</string>
     <string name="hint_camera">TURN ON THE CAMERA TO USE YOUR HAND</string>
     <string name="prompt_start">TAP TO START</string>
     <string name="prompt_paused">PAUSED</string>
