@@ -3,7 +3,6 @@ package io.github.thien21112005.slash.game
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Typeface
 import io.github.thien21112005.slash.R
 import io.github.thien21112005.slash.core.GameConfig
 import io.github.thien21112005.slash.core.GameWorld
@@ -36,12 +35,12 @@ class HudRenderer(context: Context) {
     )
     private val heartPaint = Paint().apply { isAntiAlias = false }
 
-    private val scorePaint = text(Palette.TEXT, 12f, Paint.Align.LEFT)
-    private val titlePaint = text(Palette.CYAN, 32f, Paint.Align.CENTER)
-    private val taglinePaint = text(Palette.MAGENTA, 10f, Paint.Align.CENTER)
-    private val headlinePaint = text(Palette.HAZARD, 24f, Paint.Align.CENTER)
-    private val bodyPaint = text(Palette.TEXT, 12f, Paint.Align.CENTER)
-    private val promptPaint = text(Palette.CYAN, 12f, Paint.Align.CENTER)
+    private val scorePaint = PixelFont.paint(context, Palette.TEXT)
+    private val titlePaint = PixelFont.paint(context, Palette.CYAN, PixelFont.LARGE, Paint.Align.CENTER)
+    private val taglinePaint = PixelFont.paint(context, Palette.MAGENTA, align = Paint.Align.CENTER)
+    private val headlinePaint = PixelFont.paint(context, Palette.HAZARD, PixelFont.LARGE, Paint.Align.CENTER)
+    private val bodyPaint = PixelFont.paint(context, Palette.TEXT, align = Paint.Align.CENTER)
+    private val promptPaint = PixelFont.paint(context, Palette.CYAN, align = Paint.Align.CENTER)
     private val dimPaint = Paint().apply { color = Palette.BG }
 
     fun draw(canvas: Canvas, world: GameWorld, nowMs: Long) {
@@ -49,7 +48,7 @@ class HudRenderer(context: Context) {
         val h = GameConfig.HEIGHT.toFloat()
 
         if (world.phase != Phase.READY) {
-            canvas.drawText("$scoreLabel ${world.score.score}", MARGIN, MARGIN + 10f, scorePaint)
+            canvas.drawText("$scoreLabel ${world.score.score}", MARGIN, MARGIN + 16f, scorePaint)
             drawLives(canvas, world.lives.lives, world.lives.max, w)
         }
 
@@ -57,19 +56,19 @@ class HudRenderer(context: Context) {
         when (world.phase) {
             Phase.READY -> {
                 canvas.drawText(TITLE, w / 2f, h / 2f - 8f, titlePaint)
-                canvas.drawText(tagline, w / 2f, h / 2f + 14f, taglinePaint)
-                if (blinkOn) canvas.drawText(promptStart, w / 2f, h / 2f + 52f, promptPaint)
+                canvas.drawText(tagline, w / 2f, h / 2f + 24f, taglinePaint)
+                if (blinkOn) canvas.drawText(promptStart, w / 2f, h / 2f + 64f, promptPaint)
             }
             Phase.PAUSED -> {
                 dim(canvas, w, h)
                 canvas.drawText(promptPaused, w / 2f, h / 2f, headlinePaint)
-                if (blinkOn) canvas.drawText(promptResume, w / 2f, h / 2f + 28f, promptPaint)
+                if (blinkOn) canvas.drawText(promptResume, w / 2f, h / 2f + 36f, promptPaint)
             }
             Phase.OVER -> {
                 dim(canvas, w, h)
-                canvas.drawText(promptGameOver, w / 2f, h / 2f - 12f, headlinePaint)
-                canvas.drawText("$scoreLabel ${world.score.score}", w / 2f, h / 2f + 12f, bodyPaint)
-                if (blinkOn) canvas.drawText(promptRestart, w / 2f, h / 2f + 44f, promptPaint)
+                canvas.drawText(promptGameOver, w / 2f, h / 2f - 16f, headlinePaint)
+                canvas.drawText("$scoreLabel ${world.score.score}", w / 2f, h / 2f + 16f, bodyPaint)
+                if (blinkOn) canvas.drawText(promptRestart, w / 2f, h / 2f + 52f, promptPaint)
             }
             Phase.PLAYING -> Unit
         }
@@ -92,14 +91,6 @@ class HudRenderer(context: Context) {
     private fun dim(canvas: Canvas, w: Float, h: Float) {
         dimPaint.alpha = DIM_ALPHA
         canvas.drawRect(0f, 0f, w, h, dimPaint)
-    }
-
-    private fun text(color: Int, size: Float, align: Paint.Align) = Paint().apply {
-        this.color = color
-        textSize = size
-        typeface = Typeface.MONOSPACE
-        textAlign = align
-        isAntiAlias = false
     }
 
     private companion object {

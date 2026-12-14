@@ -3,7 +3,6 @@ package io.github.thien21112005.slash.game
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Typeface
 import io.github.thien21112005.slash.R
 import io.github.thien21112005.slash.core.GameConfig
 import io.github.thien21112005.slash.core.Vec2
@@ -38,12 +37,7 @@ class HandCursorRenderer(context: Context) {
     )
     private val reticlePaint = Paint().apply { isAntiAlias = false }
 
-    private val statusPaint = Paint().apply {
-        textSize = 10f
-        typeface = Typeface.MONOSPACE
-        textAlign = Paint.Align.CENTER
-        isAntiAlias = false
-    }
+    private val statusPaint = PixelFont.paint(context, Palette.GREY, align = Paint.Align.CENTER)
 
     /** [cursor] is the eased hand position in play-area units (0..1), or null. */
     fun draw(canvas: Canvas, status: TrackingStatus, cursor: Vec2?) {

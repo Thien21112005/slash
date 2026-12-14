@@ -1,8 +1,7 @@
 package io.github.thien21112005.slash.game
 
+import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Typeface
 import io.github.thien21112005.slash.core.hand.SlashState
 import java.util.Locale
 
@@ -20,13 +19,9 @@ class DebugReadout {
  * Debug builds only: loop rate, tracking rate and latency, hand speed against the slash
  * threshold, and the detector state, under the score in the top-left corner.
  */
-class DebugOverlayRenderer {
+class DebugOverlayRenderer(context: Context) {
 
-    private val paint = Paint().apply {
-        textSize = 8f
-        typeface = Typeface.MONOSPACE
-        isAntiAlias = false
-    }
+    private val paint = PixelFont.paint(context, Palette.GREY)
 
     fun draw(canvas: Canvas, readout: DebugReadout) {
         val lines = listOf(
@@ -47,8 +42,8 @@ class DebugOverlayRenderer {
 
     private companion object {
         const val LEFT = 8f
-        const val TOP = 34f
-        const val LINE_HEIGHT = 10f
+        const val TOP = 44f
+        const val LINE_HEIGHT = 16f
         const val SPEED_LINE = 2
     }
 }

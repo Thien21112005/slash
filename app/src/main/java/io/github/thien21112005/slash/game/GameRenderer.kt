@@ -38,7 +38,7 @@ class GameRenderer(context: Context) {
     private val entities = EntityRenderer()
     private val hud = HudRenderer(context)
     private val cursorRenderer = HandCursorRenderer(context)
-    private val debugOverlay = DebugOverlayRenderer()
+    private val debugOverlay = DebugOverlayRenderer(context)
 
     private val blitPaint = Paint().apply {
         isFilterBitmap = false
