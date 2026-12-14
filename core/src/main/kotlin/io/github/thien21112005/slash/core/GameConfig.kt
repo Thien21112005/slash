@@ -24,8 +24,6 @@ object GameConfig {
          * (320 at 360 px) so arcs last about as long as in the landscape build.
          */
         const val GRAVITY = 570f
-        const val INTERVAL_SEC = 0.9f
-        const val BOMB_CHANCE = 0.15f
         const val DATA_CORE_CHANCE = 0.12f
 
         /** Launch x range, as a fraction of the screen width. */
@@ -39,6 +37,19 @@ object GameConfig {
         /** Apex height range, as a fraction of the screen height measured from the top. */
         const val PEAK_Y_MIN = 0.25f
         const val PEAK_Y_MAX = 0.55f
+    }
+
+    /** Ramp over a run (DifficultyDirector): slow and sparse first, then denser. */
+    object Difficulty {
+        const val RAMP_SEC = 75f
+        const val START_INTERVAL_SEC = 1.4f
+        const val MIN_INTERVAL_SEC = 0.55f
+        const val START_BOMB_CHANCE = 0.1f
+        const val MAX_BOMB_CHANCE = 0.2f
+        const val PAIRS_AFTER_SEC = 20f
+        const val TRIPLES_AFTER_SEC = 45f
+        const val PAIR_CHANCE = 0.3f
+        const val TRIPLE_CHANCE = 0.15f
     }
 
     object Run {

@@ -9,8 +9,8 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * Launches entities from below the screen on projectile arcs (doc/PLAN.md section 4.6).
- * [random] is injected so tests are repeatable.
+ * Launches entities from below the screen on projectile arcs (doc/PLAN.md section 4.6),
+ * paced by [DifficultyDirector]. [random] is injected so tests are repeatable.
  */
 class SpawnDirector(
     private val random: Random,
@@ -22,18 +22,22 @@ class SpawnDirector(
         timer = 0f
     }
 
-    /** Advances time and returns the entities to add this tick. */
-    fun update(dt: Float, activeCount: Int): List<Entity> {
+    /** Advances time and returns the entities to add this tick, [elapsedSec] into the run. */
+    fun update(dt: Float, activeCount: Int, elapsedSec: Float = 0f): List<Entity> {
         timer += dt
-        if (timer < Spawn.INTERVAL_SEC) return emptyList()
-        timer -= Spawn.INTERVAL_SEC
-        if (activeCount >= GameConfig.Caps.MAX_ENTITIES) return emptyList()
-        return listOf(launch(pickKind(random.nextFloat())))
+        val interval = DifficultyDirector.intervalSec(elapsedSec)
+        if (timer < interval) return emptyList()
+        timer -= interval
+        val room = GameConfig.Caps.MAX_ENTITIES - activeCount
+        if (room <= 0) return emptyList()
+        val count = minOf(room, DifficultyDirector.groupSize(elapsedSec, random.nextFloat()))
+        val bombChance = DifficultyDirector.bombChance(elapsedSec)
+        return List(count) { launch(pickKind(random.nextFloat(), bombChance)) }
     }
 
-    private fun pickKind(roll: Float): EntityKind = when {
-        roll < Spawn.BOMB_CHANCE -> EntityKind.CORRUPTED_BOMB
-        roll < Spawn.BOMB_CHANCE + Spawn.DATA_CORE_CHANCE -> EntityKind.DATA_CORE
+    private fun pickKind(roll: Float, bombChance: Float): EntityKind = when {
+        roll < bombChance -> EntityKind.CORRUPTED_BOMB
+        roll < bombChance + Spawn.DATA_CORE_CHANCE -> EntityKind.DATA_CORE
         else -> EntityKind.BYTE_BUG
     }
 

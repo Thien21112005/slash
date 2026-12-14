@@ -83,7 +83,7 @@ class GameWorld(seed: Long = System.nanoTime()) {
         val phase = run.phase
         if (phase == Phase.PLAYING) {
             elapsedSec += dt
-            live += spawner.update(dt, live.count { it.state == EntityState.ACTIVE })
+            live += spawner.update(dt, live.count { it.state == EntityState.ACTIVE }, elapsedSec)
         }
         // After game over, entities on screen finish their motion but nothing new spawns.
         if (phase == Phase.PLAYING || phase == Phase.OVER) {

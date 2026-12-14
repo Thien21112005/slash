@@ -1,6 +1,6 @@
 package io.github.thien21112005.slash.core
 
-import io.github.thien21112005.slash.core.GameConfig.Spawn
+import io.github.thien21112005.slash.core.GameConfig.Difficulty
 import io.github.thien21112005.slash.core.entity.Entity
 import io.github.thien21112005.slash.core.entity.EntityKind
 import io.github.thien21112005.slash.core.system.Phase
@@ -29,7 +29,7 @@ class GameWorldTest {
     @Test
     fun `nothing spawns before the run starts`() {
         val w = GameWorld(seed = 1)
-        repeat(10) { w.update(Spawn.INTERVAL_SEC) }
+        repeat(10) { w.update(Difficulty.START_INTERVAL_SEC) }
         assertTrue(w.entities.isEmpty())
         assertEquals(Phase.READY, w.phase)
     }
@@ -38,8 +38,14 @@ class GameWorldTest {
     fun `entities spawn once playing`() {
         val w = GameWorld(seed = 1)
         w.startPlaying()
-        w.update(Spawn.INTERVAL_SEC)
+        // Small steps, so the first entity is still on its arc when checked.
+        var steps = 0
+        while (w.entities.isEmpty() && steps < 200) {
+            w.update(1f / 60f)
+            steps++
+        }
         assertEquals(1, w.entities.size)
+        assertTrue(steps / 60f <= Difficulty.START_INTERVAL_SEC + 0.05f, "first spawn after $steps steps")
     }
 
     @Test

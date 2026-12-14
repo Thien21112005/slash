@@ -1,6 +1,7 @@
 package io.github.thien21112005.slash.core.system
 
 import io.github.thien21112005.slash.core.GameConfig
+import io.github.thien21112005.slash.core.GameConfig.Difficulty
 import io.github.thien21112005.slash.core.GameConfig.Spawn
 import io.github.thien21112005.slash.core.entity.EntityKind
 import io.github.thien21112005.slash.core.entity.EntityState
@@ -18,15 +19,22 @@ class SpawnDirectorTest {
     @Test
     fun `spawns once per interval`() {
         val d = director()
-        assertEquals(0, d.update(Spawn.INTERVAL_SEC * 0.5f, activeCount = 0).size)
-        assertEquals(1, d.update(Spawn.INTERVAL_SEC * 0.6f, activeCount = 0).size)
-        assertEquals(0, d.update(Spawn.INTERVAL_SEC * 0.5f, activeCount = 0).size)
+        val interval = Difficulty.START_INTERVAL_SEC
+        assertEquals(0, d.update(interval * 0.5f, activeCount = 0).size)
+        assertEquals(1, d.update(interval * 0.6f, activeCount = 0).size)
+        assertEquals(0, d.update(interval * 0.5f, activeCount = 0).size)
     }
 
     @Test
     fun `respects the entity cap`() {
         val d = director()
-        assertEquals(0, d.update(Spawn.INTERVAL_SEC, activeCount = GameConfig.Caps.MAX_ENTITIES).size)
+        assertEquals(0, d.update(Difficulty.START_INTERVAL_SEC, activeCount = GameConfig.Caps.MAX_ENTITIES).size)
+        // Late in a run, groups are trimmed to the room left.
+        val late = director(9)
+        repeat(200) {
+            val spawned = late.update(Difficulty.MIN_INTERVAL_SEC, activeCount = GameConfig.Caps.MAX_ENTITIES - 1, elapsedSec = 100f)
+            assertTrue(spawned.size <= 1)
+        }
     }
 
     @Test
@@ -66,12 +74,13 @@ class SpawnDirectorTest {
         val counts = HashMap<EntityKind, Int>()
         val total = 3000
         repeat(total) {
-            val kind = d.update(Spawn.INTERVAL_SEC, activeCount = 0).single().kind
+            val kind = d.update(Difficulty.START_INTERVAL_SEC, activeCount = 0).single().kind
             counts[kind] = (counts[kind] ?: 0) + 1
         }
         val bombRate = (counts[EntityKind.CORRUPTED_BOMB] ?: 0).toFloat() / total
         val coreRate = (counts[EntityKind.DATA_CORE] ?: 0).toFloat() / total
-        assertTrue(bombRate in (Spawn.BOMB_CHANCE - 0.04f)..(Spawn.BOMB_CHANCE + 0.04f), "bomb rate $bombRate")
+        val bombChance = Difficulty.START_BOMB_CHANCE
+        assertTrue(bombRate in (bombChance - 0.04f)..(bombChance + 0.04f), "bomb rate $bombRate")
         assertTrue(coreRate in (Spawn.DATA_CORE_CHANCE - 0.04f)..(Spawn.DATA_CORE_CHANCE + 0.04f), "core rate $coreRate")
     }
 
