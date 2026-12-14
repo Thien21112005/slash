@@ -1,0 +1,108 @@
+package io.github.thien21112005.slash.core
+
+import io.github.thien21112005.slash.core.GameConfig.Spawn
+import io.github.thien21112005.slash.core.entity.Entity
+import io.github.thien21112005.slash.core.entity.EntityKind
+import io.github.thien21112005.slash.core.system.Phase
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class GameWorldTest {
+    private var slashId = 0L
+    private var entityId = 1000L
+
+    private fun horizontalSlash(y: Float) =
+        SlashEvent(++slashId, Vec2(0f, y), Vec2(GameConfig.WIDTH.toFloat(), y), 3f, 0L, SlashSource.TOUCH)
+
+    /** Places a motionless entity; tests slash it before any update moves it. */
+    private fun GameWorld.place(kind: EntityKind, y: Float): Entity =
+        Entity(++entityId, kind, x = 320f, y = y, vx = 0f, vy = 0f).also { add(it) }
+
+    @Test
+    fun `nothing spawns before the run starts`() {
+        val w = GameWorld(seed = 1)
+        repeat(10) { w.update(Spawn.INTERVAL_SEC) }
+        assertTrue(w.entities.isEmpty())
+        assertEquals(Phase.READY, w.phase)
+    }
+
+    @Test
+    fun `entities spawn once playing`() {
+        val w = GameWorld(seed = 1)
+        w.startOrRestart()
+        w.update(Spawn.INTERVAL_SEC)
+        assertEquals(1, w.entities.size)
+    }
+
+    @Test
+    fun `slashing a bug scores and a bomb costs exactly one life`() {
+        val w = GameWorld(seed = 1)
+        w.startOrRestart()
+        w.place(EntityKind.BYTE_BUG, y = 100f)
+        w.onSlash(horizontalSlash(100f))
+        assertEquals(10, w.score.score)
+
+        w.place(EntityKind.CORRUPTED_BOMB, y = 200f)
+        w.onSlash(horizontalSlash(200f))
+        assertEquals(GameConfig.Lives.START - 1, w.lives.lives)
+        assertEquals(10, w.score.score)
+    }
+
+    @Test
+    fun `losing every life ends the run and stops spawning`() {
+        val w = GameWorld(seed = 1)
+        w.startOrRestart()
+        repeat(GameConfig.Lives.START) { i ->
+            w.place(EntityKind.CORRUPTED_BOMB, y = 50f + i * 40f)
+            w.onSlash(horizontalSlash(50f + i * 40f))
+        }
+        assertEquals(Phase.OVER, w.phase)
+
+        // Let everything on screen fall away, then confirm nothing new appears.
+        repeat(600) { w.update(1f / 60f) }
+        assertTrue(w.entities.isEmpty())
+    }
+
+    @Test
+    fun `slashes are ignored unless playing`() {
+        val w = GameWorld(seed = 1)
+        w.place(EntityKind.BYTE_BUG, y = 100f)
+        assertTrue(w.onSlash(horizontalSlash(100f)).isEmpty())
+        w.startOrRestart()
+        w.pause()
+        assertTrue(w.onSlash(horizontalSlash(100f)).isEmpty())
+        assertEquals(0, w.score.score)
+    }
+
+    @Test
+    fun `restart from game over gives a clean run`() {
+        val w = GameWorld(seed = 1)
+        repeat(10) {
+            w.startOrRestart()
+            w.place(EntityKind.BYTE_BUG, y = 60f)
+            w.onSlash(horizontalSlash(60f))
+            repeat(GameConfig.Lives.START) { i ->
+                w.place(EntityKind.CORRUPTED_BOMB, y = 120f + i * 40f)
+                w.onSlash(horizontalSlash(120f + i * 40f))
+            }
+            assertEquals(Phase.OVER, w.phase)
+        }
+        w.startOrRestart()
+        assertEquals(Phase.PLAYING, w.phase)
+        assertEquals(0, w.score.score)
+        assertEquals(GameConfig.Lives.START, w.lives.lives)
+        assertEquals(0f, w.elapsedSec)
+        assertTrue(w.entities.isEmpty())
+    }
+
+    @Test
+    fun `missed targets count against accuracy only`() {
+        val w = GameWorld(seed = 1)
+        w.startOrRestart()
+        w.add(Entity(1, EntityKind.BYTE_BUG, x = 320f, y = GameConfig.HEIGHT + 20f, vx = 0f, vy = 10f))
+        w.update(1f / 60f)
+        assertEquals(1, w.score.targetsMissed)
+        assertEquals(GameConfig.Lives.START, w.lives.lives)
+    }
+}
