@@ -3,7 +3,7 @@ agp = "8.13.2"
 kotlin = "2.3.21"
 androidx-core = "1.17.0"
 # Added at M2 (hand tracking); evaluate the 1.x line of tasks-vision at that point.
-camerax = "1.5.1"
+camerax = "1.7.0"
 mediapipe-tasks = "0.10.26.1"
 junit = "5.14.5"
 
