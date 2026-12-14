@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game fills the window; camera controls float above it in the bottom corners. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <io.github.thien21112005.slash.game.GameView
+        android:id="@+id/game_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/camera_preview"
+        android:layout_width="@dimen/preview_width"
+        android:layout_height="@dimen/preview_height"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/overlay_margin"
+        android:background="@drawable/bg_overlay_frame"
+        android:contentDescription="@string/camera_preview_description"
+        android:padding="@dimen/overlay_stroke"
+        android:visibility="gone"
+        app:implementationMode="compatible"
+        app:scaleType="fillCenter" />
+
+    <Button
+        android:id="@+id/camera_toggle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="@dimen/overlay_margin"
+        android:background="@drawable/bg_overlay_button"
+        android:fontFamily="monospace"
+        android:minHeight="@dimen/touch_target"
+        android:minWidth="@dimen/touch_target"
+        android:paddingStart="@dimen/overlay_padding"
+        android:paddingEnd="@dimen/overlay_padding"
+        android:stateListAnimator="@null"
+        android:text="@string/camera_turn_on"
+        android:textColor="@color/overlay_accent"
+        android:textSize="@dimen/overlay_text" />
+
+</FrameLayout>

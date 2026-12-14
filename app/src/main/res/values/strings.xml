@@ -8,4 +8,7 @@
     <string name="prompt_resume">TAP TO RESUME</string>
     <string name="prompt_game_over">GAME OVER</string>
     <string name="prompt_restart">TAP TO RESTART</string>
+    <string name="camera_turn_on">CAMERA ON</string>
+    <string name="camera_turn_off">CAMERA OFF</string>
+    <string name="camera_preview_description">Camera preview, only shown on this device</string>
 </resources>

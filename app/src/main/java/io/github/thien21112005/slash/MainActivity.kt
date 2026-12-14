@@ -1,30 +1,70 @@
 package io.github.thien21112005.slash
 
-import android.app.Activity
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
+import android.widget.Button
+import androidx.activity.ComponentActivity
+import androidx.camera.view.PreviewView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.github.thien21112005.slash.game.GameView
+import io.github.thien21112005.slash.hand.CameraController
+import io.github.thien21112005.slash.hand.HandTracker
 
-/** Single activity. Wires input and (from M2) hand tracking into the game view. */
-class MainActivity : Activity() {
+/**
+ * Single activity. Hosts the game view and the camera overlay (toggle and small preview).
+ * The camera is off until the player turns it on; touch always works.
+ */
+class MainActivity : ComponentActivity() {
 
     private lateinit var gameView: GameView
+    private lateinit var preview: PreviewView
+    private lateinit var cameraToggle: Button
+
+    private lateinit var camera: CameraController
+    private lateinit var tracker: HandTracker
+    private var cameraOn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        setContentView(R.layout.activity_main)
 
-        gameView = GameView(this)
-        setContentView(gameView)
+        gameView = findViewById(R.id.game_view)
+        preview = findViewById(R.id.camera_preview)
+        cameraToggle = findViewById(R.id.camera_toggle)
+
+        camera = CameraController(this, this)
+        tracker = HandTracker(this)
+        cameraToggle.setOnClickListener { setCameraOn(!cameraOn) }
+    }
+
+    override fun onDestroy() {
+        camera.stop()
+        tracker.release()
+        super.onDestroy()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()
+    }
+
+    private fun setCameraOn(on: Boolean) {
+        cameraOn = on
+        if (on) {
+            tracker.open()
+            preview.visibility = View.VISIBLE
+            camera.start(preview.surfaceProvider, tracker.analyzerExecutor, tracker, tracker::onCameraError)
+        } else {
+            camera.stop()
+            tracker.close()
+            preview.visibility = View.GONE
+        }
+        cameraToggle.setText(if (on) R.string.camera_turn_off else R.string.camera_turn_on)
     }
 
     private fun hideSystemBars() {

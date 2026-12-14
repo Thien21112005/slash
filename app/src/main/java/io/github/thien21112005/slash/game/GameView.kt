@@ -1,6 +1,7 @@
 package io.github.thien21112005.slash.game
 
 import android.content.Context
+import android.util.AttributeSet
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import io.github.thien21112005.slash.input.InputQueue
@@ -10,7 +11,10 @@ import io.github.thien21112005.slash.input.TouchSlashInput
  * Hosts the game loop. The loop runs only while the surface exists, so it stops
  * automatically when the app goes to the background; the run is paused then.
  */
-class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback {
+class GameView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : SurfaceView(context, attrs), SurfaceHolder.Callback {
 
     private val input = InputQueue()
     private val screen = GameScreen(context, input)

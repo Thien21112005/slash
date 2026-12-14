@@ -89,6 +89,11 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
         executor.shutdown()
     }
 
+    /** The camera could not start: show it as a tracking error. */
+    fun onCameraError(e: Throwable) {
+        fail("Camera unavailable", e)
+    }
+
     override fun onFrame(image: ImageProxy, mirrored: Boolean) {
         image.use {
             val detector = landmarker ?: return

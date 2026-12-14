@@ -7,4 +7,7 @@
     <string name="prompt_resume">CHẠM ĐỂ TIẾP TỤC</string>
     <string name="prompt_game_over">KẾT THÚC</string>
     <string name="prompt_restart">CHẠM ĐỂ CHƠI LẠI</string>
+    <string name="camera_turn_on">BẬT CAMERA</string>
+    <string name="camera_turn_off">TẮT CAMERA</string>
+    <string name="camera_preview_description">Xem trước camera, chỉ hiện trên máy này</string>
 </resources>
