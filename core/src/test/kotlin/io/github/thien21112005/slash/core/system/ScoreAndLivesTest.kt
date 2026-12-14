@@ -17,6 +17,13 @@ class ScoreAndLivesTest {
     }
 
     @Test
+    fun `data core is worth twenty five points`() {
+        val s = ScoreSystem()
+        s.onTargetHit(EntityKind.DATA_CORE)
+        assertEquals(25, s.score)
+    }
+
+    @Test
     fun `hazards never add score or count as targets`() {
         val s = ScoreSystem()
         s.onTargetHit(EntityKind.CORRUPTED_BOMB)

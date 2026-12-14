@@ -42,8 +42,8 @@ class SpawnDirectorTest {
     fun `arcs peak inside the configured band and stay on screen horizontally`() {
         val d = director(1)
         val height = GameConfig.HEIGHT
-        repeat(200) {
-            val e = d.launch(EntityKind.BYTE_BUG)
+        repeat(300) { i ->
+            val e = d.launch(EntityKind.entries[i % EntityKind.entries.size])
             var minY = e.y
             val dt = 1f / 120f
             while (e.state == EntityState.ACTIVE) {
@@ -61,15 +61,24 @@ class SpawnDirectorTest {
     }
 
     @Test
-    fun `bombs appear at roughly the configured rate`() {
+    fun `kinds appear at roughly the configured rates`() {
         val d = director(3)
-        var bombs = 0
-        val total = 2000
+        val counts = HashMap<EntityKind, Int>()
+        val total = 3000
         repeat(total) {
-            val spawned = d.update(Spawn.INTERVAL_SEC, activeCount = 0)
-            if (spawned.single().kind == EntityKind.CORRUPTED_BOMB) bombs++
+            val kind = d.update(Spawn.INTERVAL_SEC, activeCount = 0).single().kind
+            counts[kind] = (counts[kind] ?: 0) + 1
         }
-        val rate = bombs.toFloat() / total
-        assertTrue(rate in (Spawn.BOMB_CHANCE - 0.04f)..(Spawn.BOMB_CHANCE + 0.04f), "bomb rate $rate")
+        val bombRate = (counts[EntityKind.CORRUPTED_BOMB] ?: 0).toFloat() / total
+        val coreRate = (counts[EntityKind.DATA_CORE] ?: 0).toFloat() / total
+        assertTrue(bombRate in (Spawn.BOMB_CHANCE - 0.04f)..(Spawn.BOMB_CHANCE + 0.04f), "bomb rate $bombRate")
+        assertTrue(coreRate in (Spawn.DATA_CORE_CHANCE - 0.04f)..(Spawn.DATA_CORE_CHANCE + 0.04f), "core rate $coreRate")
+    }
+
+    @Test
+    fun `data cores fly slower than byte bugs`() {
+        val core = director(5).launch(EntityKind.DATA_CORE)
+        val bug = director(5).launch(EntityKind.BYTE_BUG)
+        assertTrue(-core.vy < -bug.vy, "core ${core.vy} bug ${bug.vy}")
     }
 }

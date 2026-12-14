@@ -2,9 +2,13 @@ package io.github.thien21112005.slash.core.entity
 
 import io.github.thien21112005.slash.core.GameConfig
 
-/** Entity catalogue (doc §02.4). Radius is the hitbox in game pixels. */
-enum class EntityKind(val radius: Float, val points: Int, val isHazard: Boolean) {
+/**
+ * Entity catalogue (doc §02.4). Radius is the hitbox in game pixels; [gravityScale]
+ * below 1 gives a slower, floatier arc.
+ */
+enum class EntityKind(val radius: Float, val points: Int, val isHazard: Boolean, val gravityScale: Float = 1f) {
     BYTE_BUG(radius = 12f, points = 10, isHazard = false),
+    DATA_CORE(radius = 18f, points = 25, isHazard = false, gravityScale = 0.75f),
     CORRUPTED_BOMB(radius = 13f, points = 0, isHazard = true),
 }
 
@@ -52,7 +56,7 @@ class Entity(
     fun update(dt: Float, gravity: Float) {
         if (state == EntityState.DONE) return
         stateTime += dt
-        vy += gravity * dt
+        vy += gravity * kind.gravityScale * dt
         x += vx * dt
         y += vy * dt
         when (state) {

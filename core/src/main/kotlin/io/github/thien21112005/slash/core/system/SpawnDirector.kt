@@ -28,8 +28,13 @@ class SpawnDirector(
         if (timer < Spawn.INTERVAL_SEC) return emptyList()
         timer -= Spawn.INTERVAL_SEC
         if (activeCount >= GameConfig.Caps.MAX_ENTITIES) return emptyList()
-        val kind = if (random.nextFloat() < Spawn.BOMB_CHANCE) EntityKind.CORRUPTED_BOMB else EntityKind.BYTE_BUG
-        return listOf(launch(kind))
+        return listOf(launch(pickKind(random.nextFloat())))
+    }
+
+    private fun pickKind(roll: Float): EntityKind = when {
+        roll < Spawn.BOMB_CHANCE -> EntityKind.CORRUPTED_BOMB
+        roll < Spawn.BOMB_CHANCE + Spawn.DATA_CORE_CHANCE -> EntityKind.DATA_CORE
+        else -> EntityKind.BYTE_BUG
     }
 
     fun launch(kind: EntityKind): Entity {
@@ -40,8 +45,9 @@ class SpawnDirector(
         val peakY = height * lerp(Spawn.PEAK_Y_MIN, Spawn.PEAK_Y_MAX, random.nextFloat())
 
         // v^2 = 2 g h gives the launch speed that just reaches peakY.
-        val vy = -sqrt(2f * Spawn.GRAVITY * (y - peakY))
-        val timeToPeak = -vy / Spawn.GRAVITY
+        val gravity = Spawn.GRAVITY * kind.gravityScale
+        val vy = -sqrt(2f * gravity * (y - peakY))
+        val timeToPeak = -vy / gravity
         val targetX = width * lerp(Spawn.TARGET_X_MIN, Spawn.TARGET_X_MAX, random.nextFloat())
         val vx = (targetX - x) / (2f * timeToPeak)
 

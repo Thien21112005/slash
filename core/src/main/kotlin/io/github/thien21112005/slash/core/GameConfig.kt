@@ -23,6 +23,7 @@ object GameConfig {
         const val GRAVITY = 570f
         const val INTERVAL_SEC = 0.9f
         const val BOMB_CHANCE = 0.15f
+        const val DATA_CORE_CHANCE = 0.12f
 
         /** Launch x range, as a fraction of the screen width. */
         const val LAUNCH_X_MIN = 0.15f
