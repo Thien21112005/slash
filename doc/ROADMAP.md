@@ -144,10 +144,14 @@ Hai track chạy song song (xem mục 10):
 
 ## M3. Slash detection
 
+> Plan chi tiết: [plans/M3-slash-detection.md](plans/M3-slash-detection.md). M3 cũng chuyển game sang màn hình dọc 360x640 ([ADR 0002](adr/0002-portrait-orientation.md)).
+
 **Mục tiêu:** vung tay tạo một cú chém rõ ràng; tay đứng yên không tự chém.
 
 ### Tasks
-- [ ] `SlashDetector` (máy trạng thái ở PLAN mục 4.3) trong `:core`, unit test bằng chuỗi sample tổng hợp.
+- [ ] Chuyển sang màn hình dọc: khung 360x640, trọng lực 570, preview 3:4, ảnh phân tích 480x640.
+- [ ] Điểm điều khiển là tâm lòng bàn tay (landmark 0, 5, 9, 13, 17) thay cho cổ tay.
+- [ ] `SlashDetector` (máy trạng thái ở PLAN mục 4.4) trong `:core`, unit test bằng chuỗi sample tổng hợp.
 - [ ] Điều kiện phát slash: confidence ≥ ngưỡng, `dt` hợp lệ, speed > threshold, đủ N mẫu, không đang cooldown; bỏ qua timestamp không tăng.
 - [ ] Mất tracking thì ẩn trail và không phát slash.
 - [ ] Slash từ tay đi qua cùng `CollisionSystem` của M1. Không viết collision thứ hai.
