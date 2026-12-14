@@ -39,6 +39,11 @@ android {
         warningsAsErrors = false
         abortOnError = true
     }
+
+    androidResources {
+        // MediaPipe memory-maps the model from assets, which requires it to be stored uncompressed.
+        noCompress += "task"
+    }
 }
 
 kotlin {
@@ -76,6 +81,55 @@ abstract class CheckNetworkPermissionsTask : DefaultTask() {
     }
 }
 
+/**
+ * Downloads a build-time asset once and verifies its SHA-256, so the binary model is never
+ * committed to git and a tampered or changed file fails the build.
+ */
+abstract class DownloadVerifiedAssetTask : DefaultTask() {
+    @get:Input
+    abstract val url: Property<String>
+
+    @get:Input
+    abstract val sha256: Property<String>
+
+    @get:Input
+    abstract val fileName: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun download() {
+        val target = outputDir.get().asFile.resolve(fileName.get())
+        if (target.isFile && sha256Of(target) == sha256.get()) return
+        target.parentFile.mkdirs()
+        val partial = target.resolveSibling("${target.name}.part")
+        java.net.URI(url.get()).toURL().openStream().use { input ->
+            partial.outputStream().use { input.copyTo(it) }
+        }
+        val actual = sha256Of(partial)
+        if (actual != sha256.get()) {
+            partial.delete()
+            throw GradleException("Checksum mismatch for ${url.get()}: expected ${sha256.get()}, got $actual")
+        }
+        target.delete()
+        check(partial.renameTo(target)) { "Could not move ${partial.name} into place" }
+    }
+
+    private fun sha256Of(file: File): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+}
+
 val checkNetworkPermissions by tasks.registering {
     group = "verification"
     description = "Fails if any variant's merged manifest requests network access."
@@ -89,6 +143,15 @@ androidComponents {
             mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
         }
         checkNetworkPermissions.configure { dependsOn(perVariant) }
+
+        // MediaPipe hand landmarker model (Apache 2.0), pinned to a versioned URL and checksum.
+        val handModel = tasks.register<DownloadVerifiedAssetTask>("download${name}HandLandmarkerModel") {
+            group = "build setup"
+            url.set("https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task")
+            sha256.set("fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1")
+            fileName.set("hand_landmarker.task")
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(handModel, DownloadVerifiedAssetTask::outputDir)
     }
 }
 
