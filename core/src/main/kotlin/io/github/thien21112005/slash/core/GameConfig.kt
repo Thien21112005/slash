@@ -47,6 +47,16 @@ object GameConfig {
         const val RESET_AFTER_MS = 250L
     }
 
+    object Tracking {
+        /** Below this handedness score the hand still counts, but the HUD shows it as blurry. */
+        const val LOW_CONFIDENCE = 0.6f
+        const val MIN_DETECTION_CONFIDENCE = 0.5f
+        const val MIN_PRESENCE_CONFIDENCE = 0.5f
+        const val MIN_TRACKING_CONFIDENCE = 0.5f
+        /** A sample older than this is treated as no hand (camera stalled or stopped). */
+        const val STALE_AFTER_MS = 250L
+    }
+
     object Slash {
         /** Speed in play-area widths per second. */
         const val SPEED_THRESHOLD = 1.5f
