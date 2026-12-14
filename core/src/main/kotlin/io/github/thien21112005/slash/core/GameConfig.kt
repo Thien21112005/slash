@@ -33,6 +33,10 @@ object GameConfig {
         const val PEAK_Y_MAX = 0.55f
     }
 
+    object Lives {
+        const val START = 3
+    }
+
     object Mapping {
         /** Fraction of the camera frame ignored on each edge, so players need not reach the border. */
         const val EDGE_MARGIN = 0.1f
