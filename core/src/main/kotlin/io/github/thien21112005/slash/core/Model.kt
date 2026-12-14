@@ -6,6 +6,8 @@ data class Vec2(val x: Float, val y: Float)
 /**
  * One hand position sample, normalized (0..1), already mirrored and smoothed. From a
  * hand feed it is relative to the camera image; in gameplay, relative to the play area.
+ * ([x], [y]) is the blade tip, the point that slashes; ([gripX], [gripY]) is where the
+ * blade is held, used only to point the blade.
  */
 data class HandSample(
     val x: Float,
@@ -14,6 +16,8 @@ data class HandSample(
     val timestampMs: Long,
     /** 0..1 */
     val confidence: Float,
+    val gripX: Float = x,
+    val gripY: Float = y,
 )
 
 enum class SlashSource { HAND, TOUCH }
