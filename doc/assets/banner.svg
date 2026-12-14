@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">SLASH.exe</title>
+  <desc id="desc">SLASH.exe banner: a neon slash cutting across a dark cyber grid, with the tagline Your hand is the weapon.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#2ef2ff" stroke-opacity="0.10" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="slash" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff2bd6" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#ff2bd6"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="320" fill="#0b0716"/>
+  <rect width="1200" height="320" fill="url(#grid)"/>
+
+  <!-- Pixel "viruses" (enemies) -->
+  <g shape-rendering="crispEdges">
+    <g fill="#2ef2ff" transform="translate(150 70)">
+      <rect x="8" y="0" width="16" height="8"/>
+      <rect x="0" y="8" width="32" height="16"/>
+      <rect x="0" y="24" width="8" height="8"/>
+      <rect x="24" y="24" width="8" height="8"/>
+      <rect x="8" y="8" width="4" height="4" fill="#0b0716"/>
+      <rect x="20" y="8" width="4" height="4" fill="#0b0716"/>
+    </g>
+    <g fill="#8a5cff" transform="translate(1010 200)">
+      <rect x="12" y="0" width="24" height="12"/>
+      <rect x="0" y="12" width="48" height="24"/>
+      <rect x="12" y="36" width="24" height="12"/>
+      <rect x="18" y="18" width="12" height="12" fill="#2ef2ff"/>
+    </g>
+    <!-- Sliced bug: two halves drifting apart -->
+    <g fill="#2ef2ff" transform="translate(960 56) rotate(-8)">
+      <rect x="0" y="0" width="24" height="12"/>
+      <rect x="0" y="12" width="12" height="8"/>
+    </g>
+    <g fill="#2ef2ff" transform="translate(992 84) rotate(10)">
+      <rect x="0" y="0" width="24" height="12"/>
+      <rect x="12" y="12" width="12" height="8"/>
+    </g>
+    <!-- Hazard -->
+    <g transform="translate(110 224)">
+      <rect x="8" y="0" width="24" height="8" fill="#ff6a3d"/>
+      <rect x="0" y="8" width="40" height="24" fill="#ff6a3d"/>
+      <rect x="8" y="32" width="24" height="8" fill="#ff6a3d"/>
+      <rect x="16" y="12" width="8" height="16" fill="#0b0716"/>
+    </g>
+    <!-- Pixel debris -->
+    <g fill="#ff2bd6">
+      <rect x="930" y="110" width="6" height="6"/>
+      <rect x="1050" y="60" width="6" height="6"/>
+      <rect x="1018" y="124" width="4" height="4"/>
+      <rect x="900" y="78" width="4" height="4"/>
+    </g>
+  </g>
+
+  <!-- The slash -->
+  <path d="M120 290 L1080 34" stroke="url(#slash)" stroke-width="10" stroke-linecap="round" filter="url(#glow)" opacity="0.85"/>
+  <path d="M120 290 L1080 34" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- Title -->
+  <g font-family="ui-monospace, 'Cascadia Mono', 'Consolas', 'Menlo', monospace" text-anchor="middle">
+    <text x="604" y="184" font-size="104" font-weight="700" fill="#ff2bd6" opacity="0.55">SLASH.exe</text>
+    <text x="600" y="180" font-size="104" font-weight="700" fill="#2ef2ff">SLASH.exe</text>
+    <text x="600" y="232" font-size="22" letter-spacing="8" fill="#e8e6f0">YOUR HAND IS THE WEAPON</text>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" role="img" aria-labelledby="title desc">
+  <title id="title">SLASH.exe input pipeline</title>
+  <desc id="desc">Camera frames go to the MediaPipe hand landmarker, then the coordinate mapper, smoother and slash detector, which emits slash events to the gameplay loop. Everything runs on the device.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#2ef2ff"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="240" rx="12" fill="#0b0716"/>
+
+  <!-- On-device boundary -->
+  <rect x="16" y="16" width="1168" height="176" rx="10" fill="none" stroke="#8a5cff" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <text x="32" y="40" font-family="ui-monospace, 'Cascadia Mono', 'Consolas', 'Menlo', monospace" font-size="13" fill="#8a5cff">ON-DEVICE (no INTERNET permission, no recording)</text>
+
+  <g font-family="ui-monospace, 'Cascadia Mono', 'Consolas', 'Menlo', monospace" text-anchor="middle">
+    <!-- Boxes: x = 36 + i * 192, width 168 -->
+    <g>
+      <rect x="36" y="72" width="168" height="84" rx="8" fill="#140d26" stroke="#2ef2ff" stroke-width="1.5"/>
+      <text x="120" y="108" font-size="16" font-weight="700" fill="#e8e6f0">Camera</text>
+      <text x="120" y="132" font-size="12" fill="#9b95b3">CameraX</text>
+    </g>
+    <g>
+      <rect x="228" y="72" width="168" height="84" rx="8" fill="#140d26" stroke="#2ef2ff" stroke-width="1.5"/>
+      <text x="312" y="108" font-size="16" font-weight="700" fill="#e8e6f0">Landmarker</text>
+      <text x="312" y="132" font-size="12" fill="#9b95b3">MediaPipe Android</text>
+    </g>
+    <g>
+      <rect x="420" y="72" width="168" height="84" rx="8" fill="#140d26" stroke="#2ef2ff" stroke-width="1.5"/>
+      <text x="504" y="108" font-size="16" font-weight="700" fill="#e8e6f0">Mapper</text>
+      <text x="504" y="132" font-size="12" fill="#9b95b3">rotate + mirror</text>
+    </g>
+    <g>
+      <rect x="612" y="72" width="168" height="84" rx="8" fill="#140d26" stroke="#2ef2ff" stroke-width="1.5"/>
+      <text x="696" y="108" font-size="16" font-weight="700" fill="#e8e6f0">Smoother</text>
+      <text x="696" y="132" font-size="12" fill="#9b95b3">EMA filter</text>
+    </g>
+    <g>
+      <rect x="804" y="72" width="168" height="84" rx="8" fill="#140d26" stroke="#ff2bd6" stroke-width="1.5"/>
+      <text x="888" y="108" font-size="16" font-weight="700" fill="#e8e6f0">Slash Detector</text>
+      <text x="888" y="132" font-size="12" fill="#9b95b3">velocity + cooldown</text>
+    </g>
+    <g>
+      <rect x="996" y="72" width="168" height="84" rx="8" fill="#140d26" stroke="#ff2bd6" stroke-width="1.5"/>
+      <text x="1080" y="108" font-size="16" font-weight="700" fill="#e8e6f0">Gameplay</text>
+      <text x="1080" y="132" font-size="12" fill="#9b95b3">SurfaceView loop</text>
+    </g>
+  </g>
+
+  <!-- Arrows -->
+  <g stroke="#2ef2ff" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="206" y1="114" x2="224" y2="114"/>
+    <line x1="398" y1="114" x2="416" y2="114"/>
+    <line x1="590" y1="114" x2="608" y2="114"/>
+    <line x1="782" y1="114" x2="800" y2="114"/>
+    <line x1="974" y1="114" x2="992" y2="114"/>
+  </g>
+
+  <!-- Event labels under the arrows -->
+  <g font-family="ui-monospace, 'Cascadia Mono', 'Consolas', 'Menlo', monospace" font-size="12" text-anchor="middle" fill="#2ef2ff">
+    <text x="792" y="180">HandSample</text>
+    <text x="984" y="180">SlashEvent</text>
+  </g>
+
+  <!-- Fallback input -->
+  <g font-family="ui-monospace, 'Cascadia Mono', 'Consolas', 'Menlo', monospace" font-size="12" fill="#9b95b3">
+    <text x="1164" y="220" text-anchor="end">Touch fallback emits the same SlashEvent</text>
+  </g>
+</svg>
