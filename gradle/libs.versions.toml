@@ -5,7 +5,7 @@ androidx-core = "1.17.0"
 # Added at M2 (hand tracking); evaluate the 1.x line of tasks-vision at that point.
 camerax = "1.5.1"
 mediapipe-tasks = "0.10.26.1"
-junit = "5.14.5"
+junit = "6.1.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core" }
