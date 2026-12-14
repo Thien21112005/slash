@@ -22,4 +22,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "slash"
 
+include(":app")
 include(":core")
