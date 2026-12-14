@@ -3,7 +3,7 @@ agp = "8.13.2"
 kotlin = "2.3.21"
 androidx-core = "1.17.0"
 androidx-activity = "1.11.0"
-camerax = "1.5.1"
+camerax = "1.7.0"
 # 1.x of tasks-vision requires minSdk 28; stay on 0.10.x while minSdk is 24 (doc/plans/M2-hand-tracking.md).
 mediapipe-tasks = "0.10.26.1"
 junit = "5.14.5"
