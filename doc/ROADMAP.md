@@ -176,6 +176,8 @@ Hai track chạy song song (xem mục 10):
 
 ## M4. Game feel
 
+> Một phần M4 (Data Core, feedback, HUD) và track art được làm sớm trong [plans/M4a-visual-overhaul.md](plans/M4a-visual-overhaul.md): camera toàn màn hình, tracking mượt, art pixel nhiều frame.
+
 ### Tasks: gameplay
 - [ ] `DataCore` (+25) và `CorruptedBomb` bản thật, mỗi loại có silhouette riêng (§05.3).
 - [ ] `ComboSystem` (x1→x5), accuracy, `DifficultyDirector` có giới hạn (§02.5, §02.6), spawn pattern.
