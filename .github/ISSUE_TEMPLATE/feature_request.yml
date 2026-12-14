@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest an idea / Đề xuất tính năng
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check doc/ROADMAP.md first. Ideas outside the MVP scope go to the post-MVP backlog.
+        Hãy xem doc/ROADMAP.md trước. Ý tưởng ngoài phạm vi MVP sẽ được đưa vào backlog sau MVP.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Vấn đề
+      description: What is missing or frustrating? / Điều gì đang thiếu hoặc gây khó chịu?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal / Đề xuất
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Khu vực
+      options:
+        - Gameplay
+        - Hand tracking
+        - UI / UX
+        - Art / Audio
+        - Camera / device compatibility
+        - Other

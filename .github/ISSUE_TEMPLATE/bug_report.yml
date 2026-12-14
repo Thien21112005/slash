@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as expected / Có lỗi xảy ra
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not attach camera recordings or photos of people. Screenshots of the game screen are fine.
+        Vui lòng không đính kèm video hoặc ảnh chụp người từ camera. Ảnh chụp màn hình game thì được.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / Chuyện gì đã xảy ra?
+      description: Include what you expected to happen. / Ghi kèm kết quả bạn mong đợi.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Các bước tái hiện
+      placeholder: |
+        1. Open the app
+        2. Enable camera
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: input
+    attributes:
+      label: Input mode / Chế độ điều khiển
+      options:
+        - Hand tracking (camera)
+        - Touch
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone model and Android version / Mẫu điện thoại và phiên bản Android
+      placeholder: e.g. Samsung Galaxy A54, Android 15
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App version or commit / Phiên bản app hoặc commit
+      placeholder: e.g. 0.1.0 or a CI run link
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logcat output / Log từ Logcat
+      description: Remove any personal information first. / Hãy xóa thông tin cá nhân trước khi dán.
+      render: text
