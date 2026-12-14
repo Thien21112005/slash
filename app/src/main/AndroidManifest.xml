@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        Privacy by design: the app requests no INTERNET permission.
-        CAMERA is added at milestone M2, requested at runtime after a user action.
+        Privacy by design: the app has no network access, so camera data cannot leave the device.
+        MediaPipe's usage-stats telemetry (Firebase Data Transport) declares these permissions in
+        its own manifest; remove them from the merged manifest. CI verifies they stay removed.
         Orientation: sensorLandscape is a preference; Android 16+ may ignore it on large
         screens, so the renderer letterboxes the 640x360 frame into any window size.
     -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
 
     <application
         android:allowBackup="false"
