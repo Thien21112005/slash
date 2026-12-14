@@ -64,6 +64,7 @@ Hai track chạy song song (xem mục 10):
 - [x] Launcher icon (adaptive icon dạng vector), chuỗi tiếng Anh và tiếng Việt.
 - [x] Task `checkArchitecture` kiểm tra quy tắc phụ thuộc.
 - [x] CI: kiểm tra kiến trúc, test `:core`, lint, build APK debug và upload artifact.
+- [x] CI build được APK debug, lint không có lỗi (2026-12-14).
 - [ ] Build và cài lên máy thật: thấy lưới, tiêu đề, tỉ lệ đúng, không méo.
 
 ### Done khi
