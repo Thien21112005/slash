@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | P | Chuẩn bị | Chốt quyết định, có repo, công cụ và quy ước | — | `[~]` |
 | M0 | Project scaffold | App mở được trên máy thật, canvas 640x360 scale đúng | P | `[~]` |
-| M1 | Gameplay bằng cảm ứng | Core loop chơi được bằng ngón tay, chưa cần camera | M0 | `[ ]` |
+| M1 | Gameplay bằng cảm ứng | Core loop chơi được bằng ngón tay, chưa cần camera | M0 | `[~]` |
 | M2 | Hand tracking | Thấy được bàn tay qua camera, theo dõi ổn định | M0 (nên xong M1) | `[ ]` |
 | M3 | Slash detection | Vung tay thì chém, đứng yên thì không | M1, M2 | `[ ]` |
 | M4 | Game feel | Lượt chơi hoàn chỉnh, phản hồi thuyết phục | M3 | `[ ]` |
@@ -81,21 +81,22 @@ Hai track chạy song song (xem mục 10):
 **Mục tiêu:** core loop §02.2 chơi được hoàn toàn bằng ngón tay. Đây là nền để test mọi thứ về sau.
 
 ### Tasks
-- [ ] `Entity` + lifecycle spawn → active → hit/destroyed → cleanup (§09.4) trong `:core`.
-- [ ] `ByteBug` placeholder (khối pixel), `SpawnDirector` bản đơn giản: ném xiên từ cạnh dưới.
-- [ ] Dọn entity khi rơi khỏi màn hình; bỏ lỡ không trừ mạng (§02.3).
-- [ ] `TouchSlashInput`: `MotionEvent` đổi qua `Viewport.toGame`, sinh ra `SlashEvent`. **Gameplay chỉ biết đến `SlashEvent`.**
-- [ ] `TrailRenderer`: ring buffer, hai lớp (glow + lõi).
-- [ ] `CollisionSystem` dùng `Geometry.segmentIntersectsCircle`; mỗi entity chỉ bị tính hit một lần, slash có ID.
-- [ ] `ScoreSystem` (+10 cho mỗi Byte Bug).
-- [ ] `CorruptedBomb` placeholder + `LivesSystem` (3 mạng) + `RunState` (ready/playing/paused/over) + restart (quyết định Q2).
-- [ ] HUD tối thiểu: score, lives.
+- [x] `Entity` + lifecycle spawn → active → hit/destroyed → cleanup (§09.4) trong `:core`.
+- [x] `ByteBug` placeholder (khối pixel), `SpawnDirector` bản đơn giản: ném xiên từ cạnh dưới.
+- [x] Dọn entity khi rơi khỏi màn hình; bỏ lỡ không trừ mạng (§02.3).
+- [x] `TouchSlashInput`: `MotionEvent` đổi qua `Viewport.toGame`, sinh ra `SlashEvent`. **Gameplay chỉ biết đến `SlashEvent`.**
+- [x] `TrailRenderer`: ring buffer, hai lớp (glow + lõi).
+- [x] `CollisionSystem` dùng `Geometry.segmentIntersectsCircle`; mỗi entity chỉ bị tính hit một lần, slash có ID.
+- [x] `ScoreSystem` (+10 cho mỗi Byte Bug).
+- [x] `CorruptedBomb` placeholder + `LivesSystem` (3 mạng) + `RunState` (ready/playing/paused/over) + restart (quyết định Q2).
+- [x] HUD tối thiểu: score, lives.
 
 ### Done khi
 - Chơi được core loop bằng cảm ứng, chưa cần camera.
 
 ### Test gate
-- [ ] Unit test: collision giữa hai sample, không tính hit trùng, bomb trừ đúng 1 mạng, game over thì ngừng spawn, restart reset state.
+- [x] Unit test: collision giữa hai sample, không tính hit trùng, bomb trừ đúng 1 mạng, game over thì ngừng spawn, restart reset state (52 test trong `:core`).
+- [ ] Chơi thử trên máy thật: chém bằng ngón tay, vệt chém bám tay, chạm để bắt đầu, tạm dừng khi ra màn hình chính.
 - [ ] Restart ≥ 10 lần không tăng bộ nhớ, không chạy chồng loop (kiểm tra bằng Android Studio Profiler).
 
 ---
