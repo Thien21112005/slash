@@ -1,8 +1,6 @@
 package io.github.thien21112005.slash.hand
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Matrix
 import android.os.SystemClock
 import android.util.Log
 import androidx.camera.core.ImageProxy
@@ -62,6 +60,7 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
     // Owned by the executor thread.
     private var landmarker: HandLandmarker? = null
     private var lastTimestampMs = 0L
+    private val converter = FrameConverter()
 
     // Owned by the MediaPipe result thread.
     private val smoother = OneEuroFilter()
@@ -116,8 +115,9 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
             // MediaPipe needs strictly increasing timestamps in live stream mode.
             val timestamp = maxOf(SystemClock.uptimeMillis(), lastTimestampMs + 1)
             lastTimestampMs = timestamp
-            val upright = uprightBitmap(image, mirrored)
+            val upright = converter.convert(image, mirrored)
             try {
+                // MediaPipe copies the pixels here, so the bitmap can be reused next frame.
                 detector.detectAsync(BitmapImageBuilder(upright).build(), timestamp)
             } catch (e: RuntimeException) {
                 fail("detectAsync failed", e)
@@ -208,17 +208,5 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
         const val TAG = "HandTracker"
         const val MODEL_ASSET = "hand_landmarker.task"
         const val HAND_LANDMARKS = 21
-
-        /** Rotates the frame upright and, for a front camera, mirrors it like a selfie. */
-        fun uprightBitmap(image: ImageProxy, mirrored: Boolean): Bitmap {
-            val source = image.toBitmap()
-            val rotation = image.imageInfo.rotationDegrees
-            if (rotation == 0 && !mirrored) return source
-            val matrix = Matrix().apply {
-                postRotate(rotation.toFloat())
-                if (mirrored) postScale(-1f, 1f)
-            }
-            return Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, false)
-        }
     }
 }
