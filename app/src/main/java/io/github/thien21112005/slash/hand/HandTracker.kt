@@ -22,7 +22,7 @@ import io.github.thien21112005.slash.core.hand.CoordinateMapper
 import io.github.thien21112005.slash.core.hand.HandCandidate
 import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.core.hand.HandSelector
-import io.github.thien21112005.slash.core.hand.HandSmoother
+import io.github.thien21112005.slash.core.hand.OneEuroFilter
 import io.github.thien21112005.slash.core.hand.TrackingStats
 import io.github.thien21112005.slash.core.hand.PalmCenter
 import java.util.concurrent.ExecutorService
@@ -64,7 +64,7 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
     private var lastTimestampMs = 0L
 
     // Owned by the MediaPipe result thread.
-    private val smoother = HandSmoother()
+    private val smoother = OneEuroFilter()
     private val selector = HandSelector()
     private var resultSession = -1
     private val resultRate = RateMeter()
@@ -180,7 +180,7 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
         val palm = candidates[chosen].position
         val confidence = candidates[chosen].score
         val mapped = CoordinateMapper.toPlayArea(palm.x, palm.y)
-        val smoothed = smoother.smooth(mapped.x, mapped.y, result.timestampMs())
+        val smoothed = smoother.filter(mapped.x, mapped.y, result.timestampMs())
         sample.set(HandSample(smoothed.x, smoothed.y, result.timestampMs(), confidence))
         status = if (confidence < GameConfig.Tracking.LOW_CONFIDENCE) {
             TrackingStatus.LOW_CONFIDENCE

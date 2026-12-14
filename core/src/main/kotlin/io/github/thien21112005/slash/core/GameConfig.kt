@@ -56,8 +56,6 @@ object GameConfig {
         const val D_CUTOFF = 1.0f
         /** After a longer gap (hand lost), the next sample is taken as-is. */
         const val RESET_AFTER_MS = 250L
-        /** EMA weight of the older smoother. */
-        const val ALPHA = 0.5f
     }
 
     object Tracking {
