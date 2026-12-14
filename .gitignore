@@ -4,6 +4,9 @@ build/
 !gradle/wrapper/gradle-wrapper.jar
 .kotlin/
 
+# IDE build output (VS Code Java/Kotlin extensions)
+bin/
+
 # Android
 local.properties
 captures/
