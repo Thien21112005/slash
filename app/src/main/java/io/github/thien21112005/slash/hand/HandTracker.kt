@@ -16,16 +16,18 @@ import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
 import io.github.thien21112005.slash.core.GameConfig
 import io.github.thien21112005.slash.core.HandSample
 import io.github.thien21112005.slash.core.TrackingStatus
+import io.github.thien21112005.slash.core.Vec2
 import io.github.thien21112005.slash.core.hand.CoordinateMapper
 import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.core.hand.HandSmoother
+import io.github.thien21112005.slash.core.hand.PalmCenter
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Runs MediaPipe Hand Landmarker in live stream mode on camera frames and publishes the
- * latest smoothed wrist position for the game thread.
+ * latest smoothed palm center for the game thread.
  *
  * Threads: frames and landmarker setup run on [analyzerExecutor]; results arrive on a
  * MediaPipe thread; [status] and [latestSample] may be read from any thread.
@@ -139,14 +141,15 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
 
     private fun onResult(result: HandLandmarkerResult, current: Int) {
         if (current != session) return
-        val wrist = result.landmarks().firstOrNull()?.getOrNull(WRIST)
-        if (wrist == null) {
+        val landmarks = result.landmarks().firstOrNull()
+        if (landmarks == null || landmarks.size < HAND_LANDMARKS) {
             sample.set(null)
             status = TrackingStatus.SEARCHING
             return
         }
         val confidence = result.handedness().firstOrNull()?.firstOrNull()?.score() ?: 0f
-        val mapped = CoordinateMapper.toPlayArea(wrist.x(), wrist.y())
+        val palm = PalmCenter.of { i -> landmarks[i].let { Vec2(it.x(), it.y()) } }
+        val mapped = CoordinateMapper.toPlayArea(palm.x, palm.y)
         val smoothed = smoother.smooth(mapped.x, mapped.y, result.timestampMs())
         sample.set(HandSample(smoothed.x, smoothed.y, result.timestampMs(), confidence))
         status = if (confidence < GameConfig.Tracking.LOW_CONFIDENCE) {
@@ -174,7 +177,7 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
     private companion object {
         const val TAG = "HandTracker"
         const val MODEL_ASSET = "hand_landmarker.task"
-        const val WRIST = 0
+        const val HAND_LANDMARKS = 21
 
         /** Rotates the frame upright and, for a front camera, mirrors it like a selfie. */
         fun uprightBitmap(image: ImageProxy, mirrored: Boolean): Bitmap {
