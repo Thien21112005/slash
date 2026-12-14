@@ -82,6 +82,8 @@
 | 17 | Giao diện mới + nút trong game | `feat(game): redraw the hud and screens as pixel art` |
 | 18 | Thử trên máy, ghi kết quả | `docs(roadmap): record m4a progress` |
 
+**Tiến độ (14/12/2026):** bước 1–17 xong, CI xanh. Thêm ngoài kế hoạch: entity bị chém trôi chậm tại chỗ để animation vỡ dễ nhìn; vùng giữa màn hình được loại khỏi cử chỉ back của hệ thống, để cú chém bắt đầu từ mép không thoát game. Bước 18: đã chạy trên A71: màn tiêu đề, HUD, nút, sprite, hiệu ứng chém đều đúng, FPS ~60; độ mượt của tracking tay cần chủ máy thử trực tiếp.
+
 ## 6. Kiểm thử
 
 - **Unit:** One Euro (đứng yên thì gần như không rung, bước nhảy thì bám nhanh, reset), `CameraFit` (cắt giữa, lật, điểm ngoài khung bị kẹp), Data Core (điểm, spawn), đọc JSON sprite sheet (tách sang `:core` nếu được).

@@ -16,7 +16,7 @@
 | M1 | Gameplay bằng cảm ứng | Core loop chơi được bằng ngón tay, chưa cần camera | M0 | `[x]` |
 | M2 | Hand tracking | Thấy được bàn tay qua camera, theo dõi ổn định | M0 (nên xong M1) | `[x]` |
 | M3 | Slash detection | Vung tay thì chém, đứng yên thì không | M1, M2 | `[~]` |
-| M4 | Game feel | Lượt chơi hoàn chỉnh, phản hồi thuyết phục | M3 | `[ ]` |
+| M4 | Game feel | Lượt chơi hoàn chỉnh, phản hồi thuyết phục | M3 | `[~]` |
 | M5 | Thiết bị & release build | Chạy ổn trên nhiều máy, có APK release đã ký | M4 | `[ ]` |
 | M6 | Polish | Settings, tối ưu, kiểm thử thiết bị và ánh sáng | M5 | `[ ]` |
 | R | MVP release | Qua checklist §10.5 (bản Android), APK lên GitHub Releases | M6 | `[ ]` |
@@ -179,17 +179,17 @@ Hai track chạy song song (xem mục 10):
 > Một phần M4 (Data Core, feedback, HUD) và track art được làm sớm trong [plans/M4a-visual-overhaul.md](plans/M4a-visual-overhaul.md): camera toàn màn hình, tracking mượt, art pixel nhiều frame.
 
 ### Tasks: gameplay
-- [ ] `DataCore` (+25) và `CorruptedBomb` bản thật, mỗi loại có silhouette riêng (§05.3).
+- [x] `DataCore` (+25, hitbox lớn, bay chậm hơn) và `CorruptedBomb` bản thật, mỗi loại có silhouette riêng (§05.3).
 - [ ] `ComboSystem` (x1→x5), accuracy, `DifficultyDirector` có giới hạn (§02.5, §02.6), spawn pattern.
 
 ### Tasks: feedback (§02.8)
-- [ ] Hit: flash, particle theo hướng chém, floating score, âm thanh (`SoundPool`), **rung nhẹ (haptics)**.
-- [ ] Bomb: flash cảnh báo, screen shake nhẹ, rung mạnh hơn một chút.
-- [ ] Giới hạn số particle và entity cùng lúc.
+- [~] Hit: flash, particle theo hướng chém, floating score, âm thanh (`SoundPool`), **rung nhẹ (haptics)**. Đã có flash, vệt chém xoay theo hướng, tia lửa, particle, chữ điểm; còn âm thanh và rung.
+- [~] Bomb: flash cảnh báo, screen shake nhẹ, rung mạnh hơn một chút. Đã có nổ và screen shake; còn rung.
+- [x] Giới hạn số particle và entity cùng lúc (`MAX_PARTICLES`, `MAX_ENTITIES`).
 
 ### Tasks: UI
-- [ ] HUD: score trên trái, combo giữa trên, lives trên phải, trạng thái camera góc dưới; tránh vùng cutout.
-- [ ] Menu chính, Pause (nút back cũng mở Pause), Result (score, best, highest combo, accuracy).
+- [~] HUD: score trên trái, combo giữa trên, lives trên phải, trạng thái camera góc dưới; tránh vùng cutout. Đã có score, tim (animation vỡ), hàng nút dưới (camera, đổi camera trước/sau, pause) và trạng thái tracking; còn combo và cutout theo `WindowInsets`.
+- [~] Menu chính, Pause (nút back cũng mở Pause), Result (score, best, highest combo, accuracy). Đã có màn tiêu đề (logo động), Pause và Game over (score, accuracy); còn nút back, best, combo.
 - [ ] Best score lưu bằng `SharedPreferences`.
 
 ### Test gate
@@ -263,20 +263,22 @@ Hai track chạy song song (xem mục 10):
 
 Theo §07. Asset thay sau khi gameplay của entity đó đã ổn định. Sprite đặt trong `app/src/main/assets/sprites/` (không dùng `res/drawable`, để Android không tự scale theo density).
 
+Bản thật được vẽ bằng code trong `tools/art` (M4a), xuất `.aseprite` vào `art/` và PNG + JSON vào `assets/sprites/`.
+
 | Asset | Cần từ | Placeholder | Bản thật |
 |---|---|---|---|
-| `byte-bug.png` (idle 2–4, fly 4–6, destroy 4–8 frame) | M1 | `[ ]` | `[ ]` |
-| `data-core.png` | M4 | `[ ]` | `[ ]` |
-| `corrupted-bomb.png` | M1 | `[ ]` | `[ ]` |
-| `bg-cyberspace.png`, `bg-grid-overlay.png`, `bg-vignette.png` | M4 | `[ ]` | `[ ]` |
-| Trail (procedural) | M1 | `[ ]` | `[ ]` |
-| `pixel-burst.png`, `hit-flash.png`, `glitch-particles.png` | M4 | `[ ]` | `[ ]` |
-| `heart-full.png`, `heart-empty.png` | M1 | `[ ]` | `[ ]` |
-| `icon-camera.png`, `icon-pause.png` | M2/M4 | `[ ]` | `[ ]` |
-| `logo-slash-exe.png` | M4 | `[ ]` | `[ ]` |
+| `byte-bug` (fly 6, hit 2, destroy 8 frame) | M1 | `[x]` | `[x]` |
+| `data-core` (fly 8, hit 2, destroy 8) | M4 | `[x]` | `[x]` |
+| `corrupted-bomb` (fly 6, hit 2) | M1 | `[x]` | `[x]` |
+| `bg-cyberspace` (grid và vignette vẽ chung một ảnh) | M4 | `[x]` | `[x]` |
+| Trail (procedural) | M1 | `[x]` | `[ ]` |
+| `slash-hit`, `spark`, `explosion` + particle vẽ bằng code | M4 | `[x]` | `[x]` |
+| `heart` (full 4, break 5, empty) | M1 | `[x]` | `[x]` |
+| `icons` (camera bật/tắt, đổi camera, pause, play), `cursor` | M2/M4 | `[x]` | `[x]` |
+| `logo` (glitch 6) | M4 | `[x]` | `[x]` |
 | Launcher icon | M0 | `[x]` | `[ ]` |
 | SFX: hit, bomb, combo, game over, UI | M4 | `[ ]` | `[ ]` |
-| Bitmap font pixel | M4 | `[ ]` | `[ ]` |
+| Font pixel (VT323, OFL) | M4 | `[x]` | `[x]` |
 
 ---
 
