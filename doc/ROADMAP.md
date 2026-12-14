@@ -15,7 +15,7 @@
 | M0 | Project scaffold | App mở được trên máy thật, canvas 640x360 scale đúng | P | `[x]` |
 | M1 | Gameplay bằng cảm ứng | Core loop chơi được bằng ngón tay, chưa cần camera | M0 | `[x]` |
 | M2 | Hand tracking | Thấy được bàn tay qua camera, theo dõi ổn định | M0 (nên xong M1) | `[x]` |
-| M3 | Slash detection | Vung tay thì chém, đứng yên thì không | M1, M2 | `[ ]` |
+| M3 | Slash detection | Vung tay thì chém, đứng yên thì không | M1, M2 | `[~]` |
 | M4 | Game feel | Lượt chơi hoàn chỉnh, phản hồi thuyết phục | M3 | `[ ]` |
 | M5 | Thiết bị & release build | Chạy ổn trên nhiều máy, có APK release đã ký | M4 | `[ ]` |
 | M6 | Polish | Settings, tối ưu, kiểm thử thiết bị và ánh sáng | M5 | `[ ]` |
@@ -149,15 +149,19 @@ Hai track chạy song song (xem mục 10):
 **Mục tiêu:** vung tay tạo một cú chém rõ ràng; tay đứng yên không tự chém.
 
 ### Tasks
-- [ ] Chuyển sang màn hình dọc: khung 360x640, trọng lực 570, preview 3:4, ảnh phân tích 480x640.
-- [ ] Điểm điều khiển là tâm lòng bàn tay (landmark 0, 5, 9, 13, 17) thay cho cổ tay.
-- [ ] `SlashDetector` (máy trạng thái ở PLAN mục 4.4) trong `:core`, unit test bằng chuỗi sample tổng hợp.
-- [ ] Điều kiện phát slash: confidence ≥ ngưỡng, `dt` hợp lệ, speed > threshold, đủ N mẫu, không đang cooldown; bỏ qua timestamp không tăng.
-- [ ] Mất tracking thì ẩn trail và không phát slash.
-- [ ] Slash từ tay đi qua cùng `CollisionSystem` của M1. Không viết collision thứ hai.
-- [ ] Debug overlay (bật trong bản debug): speed, threshold, FPS inference, độ trễ ước lượng.
-- [ ] Hai tay trong khung: bám theo tay đang theo trước đó.
+- [x] Chuyển sang màn hình dọc: khung 360x640, trọng lực 570, preview 3:4, ảnh phân tích 480x640.
+- [x] Điểm điều khiển là tâm lòng bàn tay (landmark 0, 5, 9, 13, 17) thay cho cổ tay.
+- [x] `SlashDetector` (máy trạng thái ở PLAN mục 4.4) trong `:core`, unit test bằng chuỗi sample tổng hợp.
+- [x] Điều kiện phát slash: confidence ≥ ngưỡng, `dt` hợp lệ, speed > threshold, đủ N mẫu, không đang cooldown; bỏ qua timestamp không tăng.
+- [x] Mất tracking thì ẩn trail và không phát slash.
+- [x] Slash từ tay đi qua cùng `CollisionSystem` của M1. Không viết collision thứ hai.
+- [x] Debug overlay (bật trong bản debug): speed, threshold, FPS inference, độ trễ ước lượng.
+- [x] Hai tay trong khung: bám theo tay đang theo trước đó.
 - [ ] Tune thông số trên máy thật, ghi vào mục 11.
+
+### Tiến độ (2026-12-14)
+- Bản dọc 360x640 đã chạy trên A71: scale x3, nút camera nằm trong dải dưới khung, overlay debug hiện FPS ~57.
+- Chém bằng tay đã nối vào game; chờ người chơi thử và tune ngưỡng bằng overlay.
 
 ### Test gate (§10.2)
 - [ ] Tay đứng yên trong 10 giây: 0 slash.
