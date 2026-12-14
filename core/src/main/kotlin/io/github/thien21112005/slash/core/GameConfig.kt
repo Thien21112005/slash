@@ -5,8 +5,9 @@ package io.github.thien21112005.slash.core
  * values per device in doc/ROADMAP.md section 11.
  */
 object GameConfig {
-    const val WIDTH = 640
-    const val HEIGHT = 360
+    /** Portrait play area (ADR 0002). */
+    const val WIDTH = 360
+    const val HEIGHT = 640
     const val TICK_HZ = 60
 
     object Entities {
@@ -15,8 +16,11 @@ object GameConfig {
     }
 
     object Spawn {
-        /** Downward acceleration in game pixels per second squared. */
-        const val GRAVITY = 320f
+        /**
+         * Downward acceleration in game pixels per second squared. Scaled with the height
+         * (320 at 360 px) so arcs last about as long as in the landscape build.
+         */
+        const val GRAVITY = 570f
         const val INTERVAL_SEC = 0.9f
         const val BOMB_CHANCE = 0.15f
 

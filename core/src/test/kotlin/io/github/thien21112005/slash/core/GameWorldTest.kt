@@ -17,7 +17,7 @@ class GameWorldTest {
 
     /** Places a motionless entity; tests slash it before any update moves it. */
     private fun GameWorld.place(kind: EntityKind, y: Float): Entity =
-        Entity(++entityId, kind, x = 320f, y = y, vx = 0f, vy = 0f).also { add(it) }
+        Entity(++entityId, kind, x = GameConfig.WIDTH / 2f, y = y, vx = 0f, vy = 0f).also { add(it) }
 
     @Test
     fun `nothing spawns before the run starts`() {
@@ -100,7 +100,7 @@ class GameWorldTest {
     fun `missed targets count against accuracy only`() {
         val w = GameWorld(seed = 1)
         w.startOrRestart()
-        w.add(Entity(1, EntityKind.BYTE_BUG, x = 320f, y = GameConfig.HEIGHT + 20f, vx = 0f, vy = 10f))
+        w.add(Entity(1, EntityKind.BYTE_BUG, x = GameConfig.WIDTH / 2f, y = GameConfig.HEIGHT + 20f, vx = 0f, vy = 10f))
         w.update(1f / 60f)
         assertEquals(1, w.score.targetsMissed)
         assertEquals(GameConfig.Lives.START, w.lives.lives)
