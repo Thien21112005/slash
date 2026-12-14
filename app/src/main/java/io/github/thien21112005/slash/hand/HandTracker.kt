@@ -22,20 +22,25 @@ import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.core.hand.HandSelector
 import io.github.thien21112005.slash.core.hand.OneEuroFilter
 import io.github.thien21112005.slash.core.hand.TrackingStats
+import io.github.thien21112005.slash.frame.FrameExchange
 import io.github.thien21112005.slash.core.hand.PalmCenter
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Runs MediaPipe Hand Landmarker in live stream mode on camera frames and publishes the
+ * Converts each camera frame upright into [frames] (the game draws it as the background)
+ * and runs MediaPipe Hand Landmarker in live stream mode on camera frames and publishes the
  * latest smoothed palm center for the game thread.
  *
  * Threads: frames and landmarker setup run on [analyzerExecutor]; results arrive on a
  * MediaPipe thread; [status] and [latestSample] may be read from any thread.
  * Landmarks never leave the device and are never logged.
  */
-class HandTracker(context: Context) : HandFeed, CameraFrameSink {
+class HandTracker(
+    context: Context,
+    private val frames: FrameExchange,
+) : HandFeed, CameraFrameSink {
 
     private val appContext = context.applicationContext
     private val executor: ExecutorService = Executors.newSingleThreadExecutor { r ->
@@ -94,6 +99,7 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
         status = TrackingStatus.OFF
         sample.set(null)
         stats = TrackingStats.NONE
+        frames.clear()
         if (!executor.isShutdown) executor.execute { closeLandmarker() }
     }
 
@@ -110,18 +116,22 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
 
     override fun onFrame(image: ImageProxy, mirrored: Boolean) {
         image.use {
-            val detector = landmarker ?: return
             // Stamp on arrival so measured latency includes the conversion below.
             // MediaPipe needs strictly increasing timestamps in live stream mode.
             val timestamp = maxOf(SystemClock.uptimeMillis(), lastTimestampMs + 1)
             lastTimestampMs = timestamp
-            val upright = converter.convert(image, mirrored)
-            try {
-                // MediaPipe copies the pixels here, so the bitmap can be reused next frame.
-                detector.detectAsync(BitmapImageBuilder(upright).build(), timestamp)
-            } catch (e: RuntimeException) {
-                fail("detectAsync failed", e)
+            val upright = frames.beginWrite(converter.uprightWidth(image), converter.uprightHeight(image))
+            converter.convert(image, mirrored, upright)
+            val detector = landmarker
+            if (detector != null) {
+                try {
+                    // MediaPipe copies the pixels here, before the frame is handed to the game.
+                    detector.detectAsync(BitmapImageBuilder(upright).build(), timestamp)
+                } catch (e: RuntimeException) {
+                    fail("detectAsync failed", e)
+                }
             }
+            frames.publish()
         }
     }
 

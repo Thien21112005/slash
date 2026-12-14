@@ -10,7 +10,6 @@
     <string name="prompt_restart">TAP TO RESTART</string>
     <string name="camera_turn_on">CAMERA ON</string>
     <string name="camera_turn_off">CAMERA OFF</string>
-    <string name="camera_preview_description">Camera preview, only shown on this device</string>
     <string name="camera_rationale_title">Use your camera?</string>
     <string name="camera_rationale_message">SLASH.exe follows your hand so you can slash with it. Camera frames are processed on this device only: the app has no internet access and saves nothing. You can turn the camera off at any time.</string>
     <string name="camera_rationale_continue">Continue</string>

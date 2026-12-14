@@ -6,7 +6,6 @@ import android.view.Surface
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
-import androidx.camera.core.Preview
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
@@ -21,10 +20,12 @@ fun interface CameraFrameSink {
     fun onFrame(image: ImageProxy, mirrored: Boolean)
 }
 
+enum class Lens { FRONT, BACK }
+
 /**
- * Binds a small preview and an RGBA analysis stream to a lifecycle. Prefers the front
- * camera and falls back to the back camera. Call [start], [stop] and [setTargetRotation]
- * on the main thread only.
+ * Binds one RGBA analysis stream to a lifecycle. The same frames feed hand tracking and,
+ * upright, the full-screen camera background, so the two always match. Falls back to the
+ * other lens when the requested one is missing. Call every method on the main thread.
  */
 class CameraController(
     private val context: Context,
@@ -32,7 +33,6 @@ class CameraController(
 ) {
     private val mainExecutor = ContextCompat.getMainExecutor(context)
     private var provider: ProcessCameraProvider? = null
-    private var preview: Preview? = null
     private var analysis: ImageAnalysis? = null
     private var targetRotation = Surface.ROTATION_0
 
@@ -42,7 +42,7 @@ class CameraController(
     val isRunning: Boolean get() = analysis != null
 
     fun start(
-        surfaceProvider: Preview.SurfaceProvider,
+        lens: Lens,
         analyzerExecutor: Executor,
         sink: CameraFrameSink,
         onError: (Throwable) -> Unit,
@@ -53,7 +53,7 @@ class CameraController(
         future.addListener({
             if (requested != generation) return@addListener
             try {
-                bind(future.get(), surfaceProvider, analyzerExecutor, sink)
+                bind(future.get(), lens, analyzerExecutor, sink)
             } catch (e: Exception) {
                 stop()
                 onError(e)
@@ -63,28 +63,32 @@ class CameraController(
 
     fun stop() {
         generation++
-        analysis?.clearAnalyzer()
-        val bound = listOfNotNull(preview, analysis)
-        if (bound.isNotEmpty()) provider?.unbind(*bound.toTypedArray())
-        preview = null
+        analysis?.let {
+            it.clearAnalyzer()
+            provider?.unbind(it)
+        }
         analysis = null
     }
 
-    /** Keeps analysis frames upright when the display turns (for example a 180° flip). */
+    /** Keeps analysis frames upright when the display turns. */
     fun setTargetRotation(rotation: Int) {
         targetRotation = rotation
-        preview?.targetRotation = rotation
         analysis?.targetRotation = rotation
     }
 
     private fun bind(
         cameraProvider: ProcessCameraProvider,
-        surfaceProvider: Preview.SurfaceProvider,
+        lens: Lens,
         analyzerExecutor: Executor,
         sink: CameraFrameSink,
     ) {
         provider = cameraProvider
-        val front = cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
+        val hasFront = cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
+        val hasBack = cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
+        val front = when (lens) {
+            Lens.FRONT -> hasFront || !hasBack
+            Lens.BACK -> !hasBack
+        }
         val selector = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
 
         val resolution = ResolutionSelector.Builder()
@@ -97,12 +101,6 @@ class CameraController(
             )
             .build()
 
-        val newPreview = Preview.Builder()
-            .setResolutionSelector(resolution)
-            .setTargetRotation(targetRotation)
-            .build()
-            .also { it.setSurfaceProvider(surfaceProvider) }
-
         val newAnalysis = ImageAnalysis.Builder()
             .setResolutionSelector(resolution)
             .setTargetRotation(targetRotation)
@@ -111,8 +109,7 @@ class CameraController(
             .build()
             .also { it.setAnalyzer(analyzerExecutor) { image -> sink.onFrame(image, front) } }
 
-        cameraProvider.bindToLifecycle(lifecycleOwner, selector, newPreview, newAnalysis)
-        preview = newPreview
+        cameraProvider.bindToLifecycle(lifecycleOwner, selector, newAnalysis)
         analysis = newAnalysis
     }
 
