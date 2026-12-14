@@ -1,0 +1,314 @@
+# SLASH.exe — Roadmap
+
+> Lộ trình phát triển từ thư mục rỗng đến bản MVP phát hành dưới dạng **app Android native (APK)**. Nguồn: [SLASH.exe-All-Docs.md](../SLASH.exe-All-Docs.md) (gọi tắt là **Docs**, các số §01–§10 ứng với từng phần) và [ADR 0001](adr/0001-native-android.md), là quyết định chuyển từ web sang native.
+> Thứ tự ưu tiên: **ADR > Docs > ROADMAP > [PLAN](PLAN.md)**. Khi có mâu thuẫn, sửa file đứng sau cho khớp.
+
+**Trạng thái:** `[ ]` chưa làm · `[~]` đang làm · `[x]` xong · `[-]` bỏ / dời sang sau MVP
+
+---
+
+## 0. Tổng quan
+
+| # | Giai đoạn | Mục tiêu một câu | Phụ thuộc | Trạng thái |
+|---|---|---|---|---|
+| P | Chuẩn bị | Chốt quyết định, có repo, công cụ và quy ước | — | `[~]` |
+| M0 | Project scaffold | App mở được trên máy thật, canvas 640x360 scale đúng | P | `[~]` |
+| M1 | Gameplay bằng cảm ứng | Core loop chơi được bằng ngón tay, chưa cần camera | M0 | `[ ]` |
+| M2 | Hand tracking | Thấy được bàn tay qua camera, theo dõi ổn định | M0 (nên xong M1) | `[ ]` |
+| M3 | Slash detection | Vung tay thì chém, đứng yên thì không | M1, M2 | `[ ]` |
+| M4 | Game feel | Lượt chơi hoàn chỉnh, phản hồi thuyết phục | M3 | `[ ]` |
+| M5 | Thiết bị & release build | Chạy ổn trên nhiều máy, có APK release đã ký | M4 | `[ ]` |
+| M6 | Polish | Settings, tối ưu, kiểm thử thiết bị và ánh sáng | M5 | `[ ]` |
+| R | MVP release | Qua checklist §10.5 (bản Android), APK lên GitHub Releases | M6 | `[ ]` |
+| — | Sau MVP | Backlog mở rộng (có Google Play) | R | — |
+
+Hai track chạy song song (xem mục 10):
+- **Art & audio:** placeholder ngay từ M1, thay asset thật ở M4–M6.
+- **Test:** mỗi milestone phải qua bộ test của mình (gate) mới được sang milestone sau.
+
+### Thứ tự ưu tiên tuyệt đối (§08), không được đảo
+
+1. Chơi được bằng cảm ứng.
+2. Hand tracking nhìn thấy được.
+3. Một cú chém thật sự cắt được mục tiêu.
+4. Game loop hoàn chỉnh.
+5. Art, âm thanh và polish.
+6. Tối ưu thiết bị và phát hành.
+
+---
+
+## P. Chuẩn bị
+
+- [x] `git init`, `.gitignore` cho Android/Gradle.
+- [x] Chốt hướng native Android ([ADR 0001](adr/0001-native-android.md)).
+- [x] Chốt các câu hỏi còn mở ở mục 12 (Q1–Q3 đã chốt; Q6 để đến M4).
+- [x] Quy ước commit: Conventional Commits, không có trailer `Co-Authored-By`.
+- [ ] **Cài Android Studio** (có sẵn Android SDK và JDK 17/21). Nó tự tạo `local.properties` khi mở dự án.
+- [ ] Chuẩn bị ít nhất một điện thoại Android thật (bật USB debugging) để test camera.
+- [-] Tách Docs thành nhiều file: không cần nữa, ADR đã ghi lại phần thay đổi.
+
+**Done khi:** mở dự án bằng Android Studio, Gradle sync thành công.
+
+---
+
+## M0. Project scaffold
+
+**Mục tiêu:** khung dự án Android chạy được, đúng cấu trúc ở PLAN mục 3.
+
+### Tasks
+- [x] Gradle Kotlin DSL, version catalog, Gradle wrapper 8.14.9 (đã pin checksum).
+- [x] Module `:core` (Kotlin/JVM thuần, JUnit 5) và `:app` (Android, `minSdk 24`, `targetSdk 36`).
+- [x] `:core`: model (`HandSample`, `SlashEvent`…), `GameConfig`, `Geometry` (segment–circle), `RingBuffer`, `Viewport` (scale số nguyên + letterbox), kèm unit test (17 test).
+- [x] `MainActivity` toàn màn hình, khóa `sensorLandscape`, giữ màn hình sáng, ẩn system bars.
+- [x] `GameView` (SurfaceView) + `GameLoop` (fixed timestep 60 Hz, thread riêng) + `GameRenderer` (bitmap 640x360, nearest-neighbor).
+- [x] Launcher icon (adaptive icon dạng vector), chuỗi tiếng Anh và tiếng Việt.
+- [x] Task `checkArchitecture` kiểm tra quy tắc phụ thuộc.
+- [x] CI: kiểm tra kiến trúc, test `:core`, lint, build APK debug và upload artifact.
+- [ ] Build và cài lên máy thật: thấy lưới, tiêu đề, tỉ lệ đúng, không méo.
+
+### Done khi
+- `./gradlew :core:test :app:assembleDebug` pass (trên máy local và trên CI).
+- Cài APK debug lên điện thoại: màn hình ngang, lưới pixel sắc nét, có viền đen hai bên nếu tỉ lệ màn hình không khớp.
+
+### Rủi ro
+- Màn hình có tai thỏ: đã bật `shortEdges`, HUD ở M4 phải tránh vùng cutout theo `WindowInsets`.
+
+---
+
+## M1. Gameplay bằng cảm ứng
+
+**Mục tiêu:** core loop §02.2 chơi được hoàn toàn bằng ngón tay. Đây là nền để test mọi thứ về sau.
+
+### Tasks
+- [ ] `Entity` + lifecycle spawn → active → hit/destroyed → cleanup (§09.4) trong `:core`.
+- [ ] `ByteBug` placeholder (khối pixel), `SpawnDirector` bản đơn giản: ném xiên từ cạnh dưới.
+- [ ] Dọn entity khi rơi khỏi màn hình; bỏ lỡ không trừ mạng (§02.3).
+- [ ] `TouchSlashInput`: `MotionEvent` đổi qua `Viewport.toGame`, sinh ra `SlashEvent`. **Gameplay chỉ biết đến `SlashEvent`.**
+- [ ] `TrailRenderer`: ring buffer, hai lớp (glow + lõi).
+- [ ] `CollisionSystem` dùng `Geometry.segmentIntersectsCircle`; mỗi entity chỉ bị tính hit một lần, slash có ID.
+- [ ] `ScoreSystem` (+10 cho mỗi Byte Bug).
+- [ ] `CorruptedBomb` placeholder + `LivesSystem` (3 mạng) + `RunState` (ready/playing/paused/over) + restart (quyết định Q2).
+- [ ] HUD tối thiểu: score, lives.
+
+### Done khi
+- Chơi được core loop bằng cảm ứng, chưa cần camera.
+
+### Test gate
+- [ ] Unit test: collision giữa hai sample, không tính hit trùng, bomb trừ đúng 1 mạng, game over thì ngừng spawn, restart reset state.
+- [ ] Restart ≥ 10 lần không tăng bộ nhớ, không chạy chồng loop (kiểm tra bằng Android Studio Profiler).
+
+---
+
+## M2. Hand tracking
+
+**Mục tiêu:** bàn tay được theo dõi ổn định trong vùng chơi. Chưa cần chém.
+
+### Tasks
+- [ ] Thêm dependency CameraX + MediaPipe `tasks-vision`; tải `hand_landmarker.task` vào `app/src/main/assets/`; thêm keep rules R8 nếu cần.
+- [ ] Khai báo `CAMERA` trong manifest; **chỉ xin quyền sau khi người chơi bấm nút** (§03.5); xử lý cả trường hợp từ chối và "không hỏi lại".
+- [ ] Màn Camera Setup: preview cục bộ (`PreviewView`), hướng dẫn đặt máy, nút Bật camera / Chơi bằng cảm ứng / Tắt camera, câu giải thích quyền riêng tư.
+- [ ] `CameraController`: bind CameraX theo lifecycle, `ImageAnalysis` với `STRATEGY_KEEP_ONLY_LATEST` (không bao giờ infer hai lần cùng một frame), độ phân giải khoảng 640x480.
+- [ ] `HandTracker`: `HandLandmarker` ở chế độ `LIVE_STREAM`, `numHands = 2` (để tự chọn tay ổn định), thử GPU delegate rồi fallback về CPU.
+- [ ] `CoordinateMapper`: xoay theo `rotationDegrees`, lật gương cho camera trước, bỏ lề, clamp (logic thuần trong `:core`, có unit test).
+- [ ] `HandSmoother` (EMA) trong `:core`, có unit test.
+- [ ] Đưa sample mới nhất sang game thread (lock-free), vẽ cursor tay, chỉ báo trạng thái tracking.
+- [ ] App xuống nền thì camera dừng (CameraX bind theo lifecycle), lên lại thì chạy tiếp.
+
+### Done khi
+- Bàn tay được theo dõi ổn định; tắt camera hoặc thoát app thì đèn báo camera tắt thật.
+
+### Test gate
+- [ ] Camera chỉ bật sau khi bấm nút.
+- [ ] Từ chối quyền không làm app crash, có đường quay về chơi bằng cảm ứng.
+- [ ] Đưa tay sang trái (của người chơi) thì cursor sang trái màn hình, ở cả hai hướng ngang của máy.
+- [ ] Tay ra khỏi khung thì hiện trạng thái mất tracking.
+- [ ] Bản release không có log landmark hay frame (`Log` chỉ dùng khi `BuildConfig.DEBUG`).
+
+### Rủi ro
+- Xoay và lật ảnh camera trước dễ sai: mỗi tổ hợp (xoay 90/270, camera trước/sau) cần một unit test.
+- Máy yếu chậm: hạ độ phân giải phân tích ảnh, dùng GPU delegate nếu có.
+
+---
+
+## M3. Slash detection
+
+**Mục tiêu:** vung tay tạo một cú chém rõ ràng; tay đứng yên không tự chém.
+
+### Tasks
+- [ ] `SlashDetector` (máy trạng thái ở PLAN mục 4.3) trong `:core`, unit test bằng chuỗi sample tổng hợp.
+- [ ] Điều kiện phát slash: confidence ≥ ngưỡng, `dt` hợp lệ, speed > threshold, đủ N mẫu, không đang cooldown; bỏ qua timestamp không tăng.
+- [ ] Mất tracking thì ẩn trail và không phát slash.
+- [ ] Slash từ tay đi qua cùng `CollisionSystem` của M1. Không viết collision thứ hai.
+- [ ] Debug overlay (bật trong bản debug): speed, threshold, FPS inference, độ trễ ước lượng.
+- [ ] Hai tay trong khung: bám theo tay đang theo trước đó.
+- [ ] Tune thông số trên máy thật, ghi vào mục 11.
+
+### Test gate (§10.2)
+- [ ] Tay đứng yên trong 10 giây: 0 slash.
+- [ ] Vung nhanh: một slash hợp lý. Vung chậm: không nhất thiết phát slash.
+- [ ] Vung nhanh qua mục tiêu nằm giữa hai sample: vẫn trúng.
+- [ ] Hai tay trong khung không làm cursor nhảy qua lại.
+
+### Rủi ro
+- **Đây là rủi ro lớn nhất của dự án.** Nếu chém bằng tay không thấy đã, mọi thứ phía sau mất giá trị. Hãy tune ở đây trước khi làm art.
+
+---
+
+## M4. Game feel
+
+### Tasks: gameplay
+- [ ] `DataCore` (+25) và `CorruptedBomb` bản thật, mỗi loại có silhouette riêng (§05.3).
+- [ ] `ComboSystem` (x1→x5), accuracy, `DifficultyDirector` có giới hạn (§02.5, §02.6), spawn pattern.
+
+### Tasks: feedback (§02.8)
+- [ ] Hit: flash, particle theo hướng chém, floating score, âm thanh (`SoundPool`), **rung nhẹ (haptics)**.
+- [ ] Bomb: flash cảnh báo, screen shake nhẹ, rung mạnh hơn một chút.
+- [ ] Giới hạn số particle và entity cùng lúc.
+
+### Tasks: UI
+- [ ] HUD: score trên trái, combo giữa trên, lives trên phải, trạng thái camera góc dưới; tránh vùng cutout.
+- [ ] Menu chính, Pause (nút back cũng mở Pause), Result (score, best, highest combo, accuracy).
+- [ ] Best score lưu bằng `SharedPreferences`.
+
+### Test gate
+- [ ] Chém bomb trừ đúng 1 mạng; hết mạng thì game over, không spawn thêm.
+- [ ] Restart reset đủ; best score còn sau khi tắt hẳn app.
+- [ ] Chơi thử 5 lượt liên tiếp mà không thấy bất công.
+
+---
+
+## M5. Thiết bị & release build
+
+**Mục tiêu:** chạy ổn trên nhiều máy và có APK release đã ký.
+
+### Tasks
+- [ ] Test ma trận thiết bị: ít nhất một máy yếu (RAM 3–4 GB), một máy tầm trung, một máy mạnh; Android 8 → bản mới nhất.
+- [ ] Tự động giảm hiệu ứng (low FX) khi FPS thấp.
+- [ ] Xử lý vòng đời: cuộc gọi đến, xoay ngang 180°, chia đôi màn hình, khóa màn hình rồi mở lại.
+- [ ] Keystore release (không commit), cấu hình `signingConfigs` đọc từ `keystore.properties` hoặc biến môi trường CI.
+- [ ] R8 bật cho release, kiểm tra MediaPipe vẫn chạy sau khi minify.
+- [ ] Workflow release: tag `v*` thì build APK đã ký và đính kèm vào GitHub Release.
+
+### Test gate
+- [ ] Bản release chạy được trên máy thật, hand tracking vẫn hoạt động sau R8.
+- [ ] Kiểm tra quyền trong APK: chỉ có `CAMERA` (và `VIBRATE`), **không có `INTERNET`**.
+
+---
+
+## M6. Polish
+
+- [ ] Settings: tắt âm, tắt shake, tắt rung, chế độ điều khiển, độ nhạy Low/Normal/High.
+- [ ] Practice mode, calibration đơn giản.
+- [ ] Tạm dừng khi mất tracking quá X giây.
+- [ ] Thay toàn bộ placeholder bằng pixel art thật (mục 10). Splash screen.
+- [ ] Profiling: object pool nếu cần, giảm điểm trail khi FPS thấp.
+
+### Test gate (§10.4)
+- [ ] FPS ổn định ~60 trên máy tầm trung; đo độ trễ từ lúc vung tay đến lúc trail hiện ra.
+- [ ] Memory không tăng sau 20 lần restart; camera dừng hẳn khi thoát.
+
+---
+
+## R. MVP release
+
+- [ ] Chơi được từ menu đến game over.
+- [ ] Có chế độ chơi bằng cảm ứng.
+- [ ] Hand tracking hoạt động; slash collision đáng tin cậy.
+- [ ] Score/combo/lives chính xác.
+- [ ] Xin quyền camera và tắt camera rõ ràng.
+- [ ] Không upload hay lưu video (không có quyền `INTERNET`).
+- [ ] APK release đã ký, đính kèm trên GitHub Releases.
+- [ ] README có hướng dẫn cài và build.
+- [ ] Ghi credit và license cho asset, font, âm thanh, model MediaPipe (Apache 2.0).
+- [ ] Tag `v0.1.0`.
+
+---
+
+## 9. Sau MVP (backlog)
+
+1. Phát hành trên Google Play (internal testing → closed → production).
+2. Glitch Swarm (+5 mỗi con, theo cụm).
+3. One Euro Filter thay EMA.
+4. Điểm điều khiển là tâm lòng bàn tay thay cho cổ tay.
+5. Firewall Orb.
+6. Chế độ Time Attack.
+
+**Won't have** (§03.3): tài khoản, cloud save, multiplayer, shop, skin, battle pass, cốt truyện nhiều chapter, boss phức tạp, thu thập video. iOS nằm ngoài phạm vi (ADR 0001).
+
+---
+
+## 10. Track song song: art & audio
+
+Theo §07. Asset thay sau khi gameplay của entity đó đã ổn định. Sprite đặt trong `app/src/main/assets/sprites/` (không dùng `res/drawable`, để Android không tự scale theo density).
+
+| Asset | Cần từ | Placeholder | Bản thật |
+|---|---|---|---|
+| `byte-bug.png` (idle 2–4, fly 4–6, destroy 4–8 frame) | M1 | `[ ]` | `[ ]` |
+| `data-core.png` | M4 | `[ ]` | `[ ]` |
+| `corrupted-bomb.png` | M1 | `[ ]` | `[ ]` |
+| `bg-cyberspace.png`, `bg-grid-overlay.png`, `bg-vignette.png` | M4 | `[ ]` | `[ ]` |
+| Trail (procedural) | M1 | `[ ]` | `[ ]` |
+| `pixel-burst.png`, `hit-flash.png`, `glitch-particles.png` | M4 | `[ ]` | `[ ]` |
+| `heart-full.png`, `heart-empty.png` | M1 | `[ ]` | `[ ]` |
+| `icon-camera.png`, `icon-pause.png` | M2/M4 | `[ ]` | `[ ]` |
+| `logo-slash-exe.png` | M4 | `[ ]` | `[ ]` |
+| Launcher icon | M0 | `[x]` | `[ ]` |
+| SFX: hit, bomb, combo, game over, UI | M4 | `[ ]` | `[ ]` |
+| Bitmap font pixel | M4 | `[ ]` | `[ ]` |
+
+---
+
+## 11. Thông số cần tune (`core/.../GameConfig.kt`)
+
+| Key | Ý nghĩa | Khởi đầu | Đã tune (máy / giá trị) |
+|---|---|---|---|
+| `Smoothing.ALPHA` | EMA alpha | 0.5 | |
+| `Slash.SPEED_THRESHOLD` | play-width/giây | 1.5 | |
+| `Slash.MIN_SAMPLES` | Số mẫu liên tiếp | 2 | |
+| `Slash.COOLDOWN_MS` | Cooldown | 80 | |
+| `Slash.MIN_CONFIDENCE` | Ngưỡng confidence | 0.6 | |
+| `Slash.MAX_DT_MS` | Bỏ mẫu khi `dt` lớn hơn | 150 | |
+| `Trail.MAX_AGE_MS` | Tuổi tối đa điểm trail | 120 | |
+| `Mapping.EDGE_MARGIN` | Bỏ lề khung camera | 0.1 | |
+| `Combo.WINDOW_MS` | Combo window | 800 | |
+| `Caps.MAX_ENTITIES` / `MAX_PARTICLES` | Giới hạn | 30 / 300 | |
+
+---
+
+## 12. Câu hỏi còn mở
+
+| # | Câu hỏi | Quyết định |
+|---|---|---|
+| Q1 | Thư mục tài liệu `doc/` hay `docs/`? | `doc/` |
+| Q2 | Game over ở M1? | Làm luôn bomb placeholder và 3 mạng ở M1 |
+| Q3 | Classic có giới hạn thời gian? | Không; Time Attack để sau MVP |
+| Q4 | Model MediaPipe? | Đóng gói trong `assets/` (app không có quyền mạng) |
+| Q5 | Phân phối? | GitHub Releases; Google Play sau MVP |
+| Q6 | Nguồn âm thanh và font? | Chưa chốt; chốt trước M4, cần license rõ ràng |
+| Q7 | Camera mặc định? | Camera trước |
+| Q8 | Có cần iOS? | Không (ADR 0001) |
+
+---
+
+## 13. Rủi ro tổng
+
+| Rủi ro | Mức | Giảm thiểu |
+|---|---|---|
+| Chém bằng tay không "đã" | Cao | Làm M3 sớm, có overlay debug, tune trên máy thật |
+| Hiệu năng inference trên máy yếu | Cao | GPU delegate, độ phân giải phân tích thấp, low FX |
+| Xoay/lật ảnh camera sai | Trung bình | Unit test mọi tổ hợp xoay × camera trong `:core` |
+| R8 làm hỏng MediaPipe | Trung bình | Test bản release ngay từ M2, thêm keep rules |
+| Phân mảnh thiết bị Android | Trung bình | Ma trận thiết bị ở M5 |
+| Scope creep | Trung bình | Mọi ý tưởng mới đưa vào mục 9 |
+
+---
+
+## 14. Quy trình mỗi milestone (§09.7)
+
+1. Nêu mục tiêu và các file dự kiến thay đổi.
+2. Chia task nhỏ (các checkbox ở trên).
+3. Làm từng phần, mỗi phần đều chạy được.
+4. Chạy `./gradlew checkArchitecture :core:test :app:lintDebug :app:assembleDebug` và test gate.
+5. Báo cáo kết quả, cập nhật trạng thái trong roadmap.
+
+**Không tuyên bố hoàn thành nếu chưa chạy kiểm tra.**
