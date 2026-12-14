@@ -30,20 +30,30 @@ class GameWorld(seed: Long = System.nanoTime()) {
 
     val phase: Phase get() = run.phase
 
+    /** Seconds left before play starts, while counting down. */
+    var countdownSec = 0f
+        private set
+
     /** Seconds survived in the current run (only advances while playing). */
     var elapsedSec = 0f
         private set
 
-    /** Starts from READY, or starts a fresh run from OVER. Ignored while playing or paused. */
+    /**
+     * Starts the countdown from READY, or a fresh run from OVER. Ignored while a run is on.
+     */
     fun startOrRestart() {
         when (run.phase) {
-            Phase.READY -> run.start()
+            Phase.READY -> startCountdown()
             Phase.OVER -> {
                 restart()
-                run.start()
+                startCountdown()
             }
-            Phase.PLAYING, Phase.PAUSED -> Unit
+            Phase.COUNTDOWN, Phase.PLAYING, Phase.PAUSED -> Unit
         }
+    }
+
+    private fun startCountdown() {
+        if (run.start()) countdownSec = GameConfig.Run.COUNTDOWN_SEC
     }
 
     /** Clears the run back to READY. */
@@ -53,6 +63,7 @@ class GameWorld(seed: Long = System.nanoTime()) {
         score.reset()
         lives.reset()
         elapsedSec = 0f
+        countdownSec = 0f
         run.reset()
     }
 
@@ -61,6 +72,14 @@ class GameWorld(seed: Long = System.nanoTime()) {
     fun resume() = run.resume()
 
     fun update(dt: Float) {
+        if (run.phase == Phase.COUNTDOWN) {
+            countdownSec -= dt
+            if (countdownSec <= 0f) {
+                countdownSec = 0f
+                run.go()
+            }
+            return
+        }
         val phase = run.phase
         if (phase == Phase.PLAYING) {
             elapsedSec += dt

@@ -104,7 +104,7 @@ class GameScreen(
         }
         world.update(dtSeconds)
         buttons.cameraOn = handStatus != TrackingStatus.OFF
-        buttons.runActive = world.phase == Phase.PLAYING || world.phase == Phase.PAUSED
+        buttons.runActive = world.run.isActive
         buttons.paused = world.phase == Phase.PAUSED
         if (world.phase != Phase.PAUSED) renderer.effects.update(dtSeconds)
     }
@@ -112,7 +112,7 @@ class GameScreen(
     private fun press(button: HudButton) {
         when (button) {
             HudButton.PAUSE -> when (world.phase) {
-                Phase.PLAYING -> world.pause()
+                Phase.PLAYING, Phase.COUNTDOWN -> world.pause()
                 Phase.PAUSED -> world.resume()
                 else -> Unit
             }

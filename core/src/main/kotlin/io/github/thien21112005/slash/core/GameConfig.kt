@@ -41,6 +41,11 @@ object GameConfig {
         const val PEAK_Y_MAX = 0.55f
     }
 
+    object Run {
+        /** The 3, 2, 1 before each run. */
+        const val COUNTDOWN_SEC = 3f
+    }
+
     object Lives {
         const val START = 3
     }

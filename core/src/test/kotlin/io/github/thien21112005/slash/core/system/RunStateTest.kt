@@ -11,6 +11,9 @@ class RunStateTest {
         val r = RunState()
         assertEquals(Phase.READY, r.phase)
         assertTrue(r.start())
+        assertEquals(Phase.COUNTDOWN, r.phase)
+        assertTrue(r.go())
+        assertEquals(Phase.PLAYING, r.phase)
         assertTrue(r.pause())
         assertEquals(Phase.PAUSED, r.phase)
         assertTrue(r.resume())
@@ -24,8 +27,11 @@ class RunStateTest {
         assertFalse(r.pause())
         assertFalse(r.resume())
         assertFalse(r.end())
+        assertFalse(r.go())
         r.start()
         assertFalse(r.start())
+        assertFalse(r.end())
+        r.go()
         r.end()
         assertFalse(r.pause())
         assertFalse(r.start())
@@ -36,15 +42,31 @@ class RunStateTest {
     fun `cannot end while paused`() {
         val r = RunState()
         r.start()
+        r.go()
         r.pause()
         assertFalse(r.end())
         assertEquals(Phase.PAUSED, r.phase)
     }
 
     @Test
+    fun `resuming returns to the phase that was paused`() {
+        val r = RunState()
+        r.start()
+        assertTrue(r.pause())
+        assertTrue(r.isActive)
+        r.resume()
+        assertEquals(Phase.COUNTDOWN, r.phase)
+        r.go()
+        r.pause()
+        r.resume()
+        assertEquals(Phase.PLAYING, r.phase)
+    }
+
+    @Test
     fun `reset returns to ready from anywhere`() {
         val r = RunState()
         r.start()
+        r.go()
         r.end()
         r.reset()
         assertEquals(Phase.READY, r.phase)

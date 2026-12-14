@@ -19,6 +19,13 @@ class GameWorldTest {
     private fun GameWorld.place(kind: EntityKind, y: Float): Entity =
         Entity(++entityId, kind, x = GameConfig.WIDTH / 2f, y = y, vx = 0f, vy = 0f).also { add(it) }
 
+    /** Starts a run and skips the countdown. */
+    private fun GameWorld.startPlaying() {
+        startOrRestart()
+        update(GameConfig.Run.COUNTDOWN_SEC)
+        assertEquals(Phase.PLAYING, phase)
+    }
+
     @Test
     fun `nothing spawns before the run starts`() {
         val w = GameWorld(seed = 1)
@@ -30,7 +37,7 @@ class GameWorldTest {
     @Test
     fun `entities spawn once playing`() {
         val w = GameWorld(seed = 1)
-        w.startOrRestart()
+        w.startPlaying()
         w.update(Spawn.INTERVAL_SEC)
         assertEquals(1, w.entities.size)
     }
@@ -38,7 +45,7 @@ class GameWorldTest {
     @Test
     fun `slashing a bug scores and a bomb costs exactly one life`() {
         val w = GameWorld(seed = 1)
-        w.startOrRestart()
+        w.startPlaying()
         w.place(EntityKind.BYTE_BUG, y = 100f)
         w.onSlash(horizontalSlash(100f))
         assertEquals(10, w.score.score)
@@ -52,7 +59,7 @@ class GameWorldTest {
     @Test
     fun `losing every life ends the run and stops spawning`() {
         val w = GameWorld(seed = 1)
-        w.startOrRestart()
+        w.startPlaying()
         repeat(GameConfig.Lives.START) { i ->
             w.place(EntityKind.CORRUPTED_BOMB, y = 50f + i * 40f)
             w.onSlash(horizontalSlash(50f + i * 40f))
@@ -69,7 +76,7 @@ class GameWorldTest {
         val w = GameWorld(seed = 1)
         w.place(EntityKind.BYTE_BUG, y = 100f)
         assertTrue(w.onSlash(horizontalSlash(100f)).isEmpty())
-        w.startOrRestart()
+        w.startPlaying()
         w.pause()
         assertTrue(w.onSlash(horizontalSlash(100f)).isEmpty())
         assertEquals(0, w.score.score)
@@ -79,7 +86,7 @@ class GameWorldTest {
     fun `restart from game over gives a clean run`() {
         val w = GameWorld(seed = 1)
         repeat(10) {
-            w.startOrRestart()
+            w.startPlaying()
             w.place(EntityKind.BYTE_BUG, y = 60f)
             w.onSlash(horizontalSlash(60f))
             repeat(GameConfig.Lives.START) { i ->
@@ -89,7 +96,7 @@ class GameWorldTest {
             assertEquals(Phase.OVER, w.phase)
         }
         w.startOrRestart()
-        assertEquals(Phase.PLAYING, w.phase)
+        assertEquals(Phase.COUNTDOWN, w.phase)
         assertEquals(0, w.score.score)
         assertEquals(GameConfig.Lives.START, w.lives.lives)
         assertEquals(0f, w.elapsedSec)
@@ -97,9 +104,37 @@ class GameWorldTest {
     }
 
     @Test
-    fun `missed targets count against accuracy only`() {
+    fun `the countdown comes first and spawns nothing`() {
         val w = GameWorld(seed = 1)
         w.startOrRestart()
+        assertEquals(Phase.COUNTDOWN, w.phase)
+        assertEquals(GameConfig.Run.COUNTDOWN_SEC, w.countdownSec)
+        repeat(170) { w.update(1f / 60f) }
+        assertEquals(Phase.COUNTDOWN, w.phase)
+        assertTrue(w.entities.isEmpty())
+        w.place(EntityKind.BYTE_BUG, y = 100f)
+        assertTrue(w.onSlash(horizontalSlash(100f)).isEmpty())
+        repeat(20) { w.update(1f / 60f) }
+        assertEquals(Phase.PLAYING, w.phase)
+    }
+
+    @Test
+    fun `pausing during the countdown resumes the countdown`() {
+        val w = GameWorld(seed = 1)
+        w.startOrRestart()
+        w.update(1f)
+        w.pause()
+        repeat(300) { w.update(1f / 60f) }
+        assertEquals(Phase.PAUSED, w.phase)
+        w.resume()
+        assertEquals(Phase.COUNTDOWN, w.phase)
+        assertEquals(GameConfig.Run.COUNTDOWN_SEC - 1f, w.countdownSec, 1e-4f)
+    }
+
+    @Test
+    fun `missed targets count against accuracy only`() {
+        val w = GameWorld(seed = 1)
+        w.startPlaying()
         w.add(Entity(1, EntityKind.BYTE_BUG, x = GameConfig.WIDTH / 2f, y = GameConfig.HEIGHT + 20f, vx = 0f, vy = 10f))
         w.update(1f / 60f)
         assertEquals(1, w.score.targetsMissed)

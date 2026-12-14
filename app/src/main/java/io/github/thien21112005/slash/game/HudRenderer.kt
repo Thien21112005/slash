@@ -77,7 +77,7 @@ class HudRenderer(context: Context, private val sprites: Sprites, private val bu
                 canvas.drawText("$accuracyLabel $accuracy%", w / 2f, h / 2f + 24f, bodyPaint)
                 if (blinkOn) canvas.drawText(promptRestart, w / 2f, h / 2f + 64f, promptPaint)
             }
-            Phase.PLAYING -> Unit
+            Phase.COUNTDOWN, Phase.PLAYING -> Unit
         }
         drawButtons(canvas)
     }
