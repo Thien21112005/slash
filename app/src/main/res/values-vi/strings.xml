@@ -10,4 +10,12 @@
     <string name="camera_turn_on">BẬT CAMERA</string>
     <string name="camera_turn_off">TẮT CAMERA</string>
     <string name="camera_preview_description">Xem trước camera, chỉ hiện trên máy này</string>
+    <string name="camera_rationale_title">Dùng camera?</string>
+    <string name="camera_rationale_message">SLASH.exe theo dõi bàn tay để bạn chém bằng tay. Hình ảnh camera chỉ được xử lý trên máy này: ứng dụng không có quyền truy cập internet và không lưu gì cả. Bạn có thể tắt camera bất cứ lúc nào.</string>
+    <string name="camera_rationale_continue">Tiếp tục</string>
+    <string name="camera_rationale_later">Để sau</string>
+    <string name="camera_denied_title">Camera đang bị chặn</string>
+    <string name="camera_denied_message">Quyền camera đã bị từ chối. Bạn vẫn chơi được bằng cảm ứng, hoặc cho phép camera trong Cài đặt.</string>
+    <string name="camera_open_settings">Mở cài đặt</string>
+    <string name="camera_play_with_touch">Chơi bằng cảm ứng</string>
 </resources>

@@ -9,6 +9,15 @@
         Orientation: sensorLandscape is a preference; Android 16+ may ignore it on large
         screens, so the renderer letterboxes the 640x360 frame into any window size.
     -->
+    <!-- Hand tracking. Asked only when the player turns the camera on; touch works without it. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.front"
+        android:required="false" />
+
     <uses-permission
         android:name="android.permission.INTERNET"
         tools:node="remove" />

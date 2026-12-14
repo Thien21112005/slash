@@ -11,4 +11,12 @@
     <string name="camera_turn_on">CAMERA ON</string>
     <string name="camera_turn_off">CAMERA OFF</string>
     <string name="camera_preview_description">Camera preview, only shown on this device</string>
+    <string name="camera_rationale_title">Use your camera?</string>
+    <string name="camera_rationale_message">SLASH.exe follows your hand so you can slash with it. Camera frames are processed on this device only: the app has no internet access and saves nothing. You can turn the camera off at any time.</string>
+    <string name="camera_rationale_continue">Continue</string>
+    <string name="camera_rationale_later">Not now</string>
+    <string name="camera_denied_title">Camera is blocked</string>
+    <string name="camera_denied_message">Camera access was denied. You can keep playing with touch, or allow the camera in Settings.</string>
+    <string name="camera_open_settings">Open settings</string>
+    <string name="camera_play_with_touch">Play with touch</string>
 </resources>

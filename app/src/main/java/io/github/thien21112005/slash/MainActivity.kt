@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import io.github.thien21112005.slash.game.GameView
 import io.github.thien21112005.slash.hand.CameraController
 import io.github.thien21112005.slash.hand.HandTracker
+import io.github.thien21112005.slash.ui.CameraPermissionFlow
 
 /**
  * Single activity. Hosts the game view and the camera overlay (toggle and small preview).
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var camera: CameraController
     private lateinit var tracker: HandTracker
+    private lateinit var permission: CameraPermissionFlow
     private var cameraOn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,7 +41,10 @@ class MainActivity : ComponentActivity() {
 
         camera = CameraController(this, this)
         tracker = HandTracker(this)
-        cameraToggle.setOnClickListener { setCameraOn(!cameraOn) }
+        permission = CameraPermissionFlow(this) { setCameraOn(true) }
+        cameraToggle.setOnClickListener {
+            if (cameraOn) setCameraOn(false) else permission.request()
+        }
     }
 
     override fun onDestroy() {
