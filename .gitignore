@@ -42,3 +42,7 @@ Thumbs.db
 
 # Machine-specific MCP config (absolute local paths)
 .mcp.json
+
+# Python (tools/art)
+__pycache__/
+*.pyc
