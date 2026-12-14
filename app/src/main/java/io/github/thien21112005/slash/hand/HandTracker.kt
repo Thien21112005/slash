@@ -112,10 +112,11 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
     override fun onFrame(image: ImageProxy, mirrored: Boolean) {
         image.use {
             val detector = landmarker ?: return
-            val upright = uprightBitmap(image, mirrored)
+            // Stamp on arrival so measured latency includes the conversion below.
             // MediaPipe needs strictly increasing timestamps in live stream mode.
             val timestamp = maxOf(SystemClock.uptimeMillis(), lastTimestampMs + 1)
             lastTimestampMs = timestamp
+            val upright = uprightBitmap(image, mirrored)
             try {
                 detector.detectAsync(BitmapImageBuilder(upright).build(), timestamp)
             } catch (e: RuntimeException) {
