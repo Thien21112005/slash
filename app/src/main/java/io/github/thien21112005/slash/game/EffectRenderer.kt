@@ -1,6 +1,5 @@
 package io.github.thien21112005.slash.game
 
-import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import io.github.thien21112005.slash.core.GameConfig
@@ -17,7 +16,7 @@ import kotlin.random.Random
  * burst, square pixel debris, a floating score and, for bombs, a short screen shake.
  * Effects run on game time, so they freeze while the run is paused.
  */
-class EffectRenderer(context: Context, private val sprites: Sprites) {
+class EffectRenderer(private val sprites: Sprites) {
 
     private class Flash(val sheet: SpriteSheet, val tag: String, val x: Float, val y: Float, val rotation: Float, val startMs: Long)
 
@@ -26,7 +25,7 @@ class EffectRenderer(context: Context, private val sprites: Sprites) {
         val color: Int, val size: Float, val lifeMs: Long, val startMs: Long,
     )
 
-    private class Popup(val text: String, val x: Float, val y: Float, val color: Int, val startMs: Long)
+    private class Popup(val text: String, val x: Float, val y: Float, val color: PixelDigits.Color, val startMs: Long)
 
     private val flashes = ArrayList<Flash>()
     private val particles = ArrayList<Particle>()
@@ -41,8 +40,6 @@ class EffectRenderer(context: Context, private val sprites: Sprites) {
         isFilterBitmap = false
     }
     private val pixelPaint = Paint().apply { isAntiAlias = false }
-    private val popupPaint = PixelFont.paint(context, Palette.TEXT, align = Paint.Align.CENTER)
-    private val popupShadow = PixelFont.paint(context, Palette.BG, align = Paint.Align.CENTER)
 
     /** Advances effect time; call only while the run is not paused. */
     fun update(dtSeconds: Float) {
@@ -93,7 +90,8 @@ class EffectRenderer(context: Context, private val sprites: Sprites) {
             shakeUntilMs = clockMs + SHAKE_MS
         }
         if (points != null) {
-            popups += Popup("+$points", entity.x, entity.y - entity.radius, colors[0], clockMs)
+            val color = if (entity.kind == EntityKind.DATA_CORE) PixelDigits.Color.PINK else PixelDigits.Color.GOLD
+            popups += Popup("+$points", entity.x, entity.y - entity.radius, color, clockMs)
         }
     }
 
@@ -142,13 +140,11 @@ class EffectRenderer(context: Context, private val sprites: Sprites) {
         }
         for (p in popups) {
             val t = (clockMs - p.startMs).toFloat() / POPUP_MS
+            // Pops in at double size, then rises and fades.
+            val scale = if (t < POP_FRACTION) 2 else 1
             val y = floor(p.y - POPUP_RISE * t)
             val alpha = if (t < 0.6f) 255 else (255 * (1f - (t - 0.6f) / 0.4f)).toInt().coerceIn(0, 255)
-            popupShadow.alpha = alpha
-            popupPaint.color = p.color
-            popupPaint.alpha = alpha
-            canvas.drawText(p.text, p.x + 1f, y + 1f, popupShadow)
-            canvas.drawText(p.text, p.x, y, popupPaint)
+            sprites.digits.draw(canvas, p.text, p.x, y, p.color, spritePaint, alpha = alpha, scale = scale)
         }
     }
 
@@ -158,6 +154,7 @@ class EffectRenderer(context: Context, private val sprites: Sprites) {
         const val PARTICLE_MS = 650L
         const val POPUP_MS = 700L
         const val POPUP_RISE = 28f
+        const val POP_FRACTION = 0.12f
         const val SHAKE_MS = 320L
         const val SHAKE_PX = 5f
 

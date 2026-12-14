@@ -37,7 +37,7 @@ class GameRenderer(context: Context, buttons: HudButtons) {
     private val sprites = Sprites(context.assets)
     val trail = TrailRenderer(sprites)
     private val entities = EntityRenderer(sprites)
-    val effects = EffectRenderer(context, sprites)
+    val effects = EffectRenderer(sprites)
     private val hud = HudRenderer(context, sprites, buttons)
     val blade = BladeRenderer(context, sprites)
     private val debugOverlay = DebugOverlayRenderer(context)

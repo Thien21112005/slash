@@ -31,13 +31,11 @@ class HudRenderer(context: Context, private val sprites: Sprites, private val bu
         isFilterBitmap = false
     }
     private val labelPaint = PixelFont.paint(context, Palette.GREY)
-    private val scorePaint = PixelFont.paint(context, Palette.TEXT, PixelFont.LARGE)
     private val taglinePaint = PixelFont.paint(context, Palette.MAGENTA, align = Paint.Align.CENTER)
     private val headlinePaint = PixelFont.paint(context, Palette.HAZARD, PixelFont.LARGE, Paint.Align.CENTER)
     private val bodyPaint = PixelFont.paint(context, Palette.TEXT, align = Paint.Align.CENTER)
     private val promptPaint = PixelFont.paint(context, Palette.CYAN, align = Paint.Align.CENTER)
     private val hintPaint = PixelFont.paint(context, Palette.GREY, align = Paint.Align.CENTER)
-    private val shadowPaint = PixelFont.paint(context, Palette.BG, PixelFont.LARGE)
     private val fillPaint = Paint().apply { isAntiAlias = false }
 
     // Heart break animation: when each heart was lost, or -1 while it is full.
@@ -71,10 +69,11 @@ class HudRenderer(context: Context, private val sprites: Sprites, private val bu
             Phase.OVER -> {
                 dim(canvas, w, h)
                 panel(canvas, w / 2f, h / 2f, PANEL_WIDTH, 176f, Palette.HAZARD)
-                canvas.drawText(promptGameOver, w / 2f, h / 2f - 36f, headlinePaint)
-                canvas.drawText("$scoreLabel ${world.score.score}", w / 2f, h / 2f, bodyPaint)
+                canvas.drawText(promptGameOver, w / 2f, h / 2f - 44f, headlinePaint)
+                canvas.drawText(scoreLabel, w / 2f, h / 2f - 18f, bodyPaint)
+                sprites.bigDigits.draw(canvas, world.score.score.toString(), w / 2f, h / 2f + 2f, PixelDigits.Color.GOLD, spritePaint)
                 val accuracy = (world.score.accuracy * 100f).roundToInt()
-                canvas.drawText("$accuracyLabel $accuracy%", w / 2f, h / 2f + 24f, bodyPaint)
+                canvas.drawText("$accuracyLabel $accuracy%", w / 2f, h / 2f + 34f, bodyPaint)
                 if (blinkOn) canvas.drawText(promptRestart, w / 2f, h / 2f + 64f, promptPaint)
             }
             Phase.COUNTDOWN, Phase.PLAYING -> Unit
@@ -84,8 +83,7 @@ class HudRenderer(context: Context, private val sprites: Sprites, private val bu
 
     private fun drawScore(canvas: Canvas, score: Int) {
         canvas.drawText(scoreLabel, MARGIN, 20f, labelPaint)
-        canvas.drawText(score.toString(), MARGIN + 2f, 54f, shadowPaint)
-        canvas.drawText(score.toString(), MARGIN, 52f, scorePaint)
+        sprites.bigDigits.draw(canvas, score.toString(), MARGIN, 40f, PixelDigits.Color.GOLD, spritePaint, PixelDigits.Align.LEFT)
     }
 
     private fun trackHearts(lives: Int, nowMs: Long) {
