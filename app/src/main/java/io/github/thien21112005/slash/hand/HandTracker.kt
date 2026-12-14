@@ -21,8 +21,9 @@ import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.core.hand.HandSelector
 import io.github.thien21112005.slash.core.hand.OneEuroFilter
 import io.github.thien21112005.slash.core.hand.TrackingStats
-import io.github.thien21112005.slash.frame.FrameExchange
+import io.github.thien21112005.slash.core.hand.BladePose
 import io.github.thien21112005.slash.core.hand.PalmCenter
+import io.github.thien21112005.slash.frame.FrameExchange
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
@@ -67,7 +68,9 @@ class HandTracker(
     private val converter = FrameConverter()
 
     // Owned by the MediaPipe result thread.
-    private val smoother = OneEuroFilter()
+    // The fingertip (blade tip) and the palm (grip) are smoothed separately.
+    private val tipSmoother = OneEuroFilter()
+    private val gripSmoother = OneEuroFilter()
     private val selector = HandSelector()
     private var resultSession = -1
     private val resultRate = RateMeter()
@@ -167,15 +170,16 @@ class HandTracker(
         if (current != resultSession) {
             resultSession = current
             selector.reset()
-            smoother.reset()
+            tipSmoother.reset()
+            gripSmoother.reset()
             resultRate.reset()
         }
         // Frame timestamps come from the same clock, taken when the frame arrived.
         val now = SystemClock.uptimeMillis()
         stats = TrackingStats(resultRate.tick(now), now - result.timestampMs())
         val hands = result.landmarks()
-        val candidates = hands.mapIndexedNotNull { i, landmarks ->
-            if (landmarks.size < HAND_LANDMARKS) return@mapIndexedNotNull null
+        val complete = hands.withIndex().filter { it.value.size >= HAND_LANDMARKS }
+        val candidates = complete.map { (i, landmarks) ->
             val palm = PalmCenter.of { j -> landmarks[j].let { Vec2(it.x(), it.y()) } }
             val score = result.handedness().getOrNull(i)?.firstOrNull()?.score() ?: 0f
             HandCandidate(palm, score)
@@ -186,11 +190,14 @@ class HandTracker(
             status = TrackingStatus.SEARCHING
             return
         }
-        val palm = candidates[chosen].position
         val confidence = candidates[chosen].score
+        // The palm picks and follows the hand; the index fingertip is what slashes.
+        val pose = BladePose.of { j -> complete[chosen].value[j].let { Vec2(it.x(), it.y()) } }
         // Positions stay in the upright camera image; the game places them where it draws it.
-        val smoothed = smoother.filter(palm.x, palm.y, result.timestampMs())
-        sample.set(HandSample(smoothed.x, smoothed.y, result.timestampMs(), confidence))
+        val time = result.timestampMs()
+        val tip = tipSmoother.filter(pose.tip.x, pose.tip.y, time)
+        val grip = gripSmoother.filter(pose.grip.x, pose.grip.y, time)
+        sample.set(HandSample(tip.x, tip.y, time, confidence, grip.x, grip.y))
         status = if (confidence < GameConfig.Tracking.LOW_CONFIDENCE) {
             TrackingStatus.LOW_CONFIDENCE
         } else {

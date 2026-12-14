@@ -129,8 +129,9 @@ class GameScreen(
         val frame = camera ?: return null
         val vp = viewport ?: return null
         val fit = renderer.cameraFit(frame.width, frame.height) ?: return null
-        val p = fit.toPlayArea(sample.x, sample.y, vp)
-        return sample.copy(x = p.x, y = p.y)
+        val tip = fit.toPlayArea(sample.x, sample.y, vp)
+        val grip = fit.toPlayArea(sample.gripX, sample.gripY, vp)
+        return sample.copy(x = tip.x, y = tip.y, gripX = grip.x, gripY = grip.y)
     }
 
     /** Hand slashes go through the same path as touch slashes. */
