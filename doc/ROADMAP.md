@@ -12,7 +12,7 @@
 | # | Giai đoạn | Mục tiêu một câu | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|
 | P | Chuẩn bị | Chốt quyết định, có repo, công cụ và quy ước | — | `[~]` |
-| M0 | Project scaffold | App mở được trên máy thật, canvas 640x360 scale đúng | P | `[~]` |
+| M0 | Project scaffold | App mở được trên máy thật, canvas 640x360 scale đúng | P | `[x]` |
 | M1 | Gameplay bằng cảm ứng | Core loop chơi được bằng ngón tay, chưa cần camera | M0 | `[~]` |
 | M2 | Hand tracking | Thấy được bàn tay qua camera, theo dõi ổn định | M0 (nên xong M1) | `[ ]` |
 | M3 | Slash detection | Vung tay thì chém, đứng yên thì không | M1, M2 | `[ ]` |
@@ -44,7 +44,7 @@ Hai track chạy song song (xem mục 10):
 - [x] Chốt các câu hỏi còn mở ở mục 12 (Q1–Q3 đã chốt; Q6 để đến M4).
 - [x] Quy ước commit: Conventional Commits, không có trailer `Co-Authored-By`.
 - [ ] **Cài Android Studio** (có sẵn Android SDK và JDK 17/21). Nó tự tạo `local.properties` khi mở dự án.
-- [ ] Chuẩn bị ít nhất một điện thoại Android thật (bật USB debugging) để test camera.
+- [x] Chuẩn bị ít nhất một điện thoại Android thật: Galaxy A71 (Android 13), cài qua Wireless debugging.
 - [-] Tách Docs thành nhiều file: không cần nữa, ADR đã ghi lại phần thay đổi.
 
 **Done khi:** mở dự án bằng Android Studio, Gradle sync thành công.
@@ -65,7 +65,7 @@ Hai track chạy song song (xem mục 10):
 - [x] Task `checkArchitecture` kiểm tra quy tắc phụ thuộc.
 - [x] CI: kiểm tra kiến trúc, test `:core`, lint, build APK debug và upload artifact.
 - [x] CI build được APK debug, lint không có lỗi (2026-12-14).
-- [ ] Build và cài lên máy thật: thấy lưới, tiêu đề, tỉ lệ đúng, không méo.
+- [x] Build và cài lên máy thật: thấy lưới, tiêu đề, tỉ lệ đúng, không méo (Galaxy A71, Android 13, scale x3, 2026-12-14).
 
 ### Done khi
 - `./gradlew :core:test :app:assembleDebug` pass (trên máy local và trên CI).
