@@ -35,7 +35,7 @@ class GameRenderer(context: Context, buttons: HudButtons) {
     private var screenHeight = 0
 
     private val sprites = Sprites(context.assets)
-    val trail = TrailRenderer()
+    val trail = TrailRenderer(sprites)
     private val entities = EntityRenderer(sprites)
     val effects = EffectRenderer(context, sprites)
     private val hud = HudRenderer(context, sprites, buttons)

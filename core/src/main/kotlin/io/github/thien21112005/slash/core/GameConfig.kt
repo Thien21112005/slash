@@ -95,8 +95,8 @@ object GameConfig {
     }
 
     object Trail {
-        const val MAX_POINTS = 32
-        const val MAX_AGE_MS = 120L
+        const val MAX_POINTS = 48
+        const val MAX_AGE_MS = 220L
         const val MIN_DISTANCE = 4f
     }
 
