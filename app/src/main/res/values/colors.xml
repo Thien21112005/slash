@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window and overlay colors only; in-game colors live in game/Palette.kt. -->
+    <!-- Window colors only; in-game colors live in game/Palette.kt. -->
     <color name="bg">#FF0B0716</color>
     <color name="launcher_bg">#FF0B0716</color>
-    <color name="overlay_accent">#FF2EF2FF</color>
-    <color name="overlay_fill">#CC0B0716</color>
-    <color name="overlay_pressed">#FF1A4A55</color>
 </resources>

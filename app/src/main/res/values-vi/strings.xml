@@ -9,8 +9,6 @@
     <string name="prompt_resume">CHẠM ĐỂ TIẾP TỤC</string>
     <string name="prompt_game_over">KẾT THÚC</string>
     <string name="prompt_restart">CHẠM ĐỂ CHƠI LẠI</string>
-    <string name="camera_turn_on">BẬT CAMERA</string>
-    <string name="camera_turn_off">TẮT CAMERA</string>
     <string name="camera_rationale_title">Dùng camera?</string>
     <string name="camera_rationale_message">SLASH.exe theo dõi bàn tay để bạn chém bằng tay. Hình ảnh camera chỉ được xử lý trên máy này: ứng dụng không có quyền truy cập internet và không lưu gì cả. Bạn có thể tắt camera bất cứ lúc nào.</string>
     <string name="camera_rationale_continue">Tiếp tục</string>
