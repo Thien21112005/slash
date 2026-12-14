@@ -4,7 +4,10 @@ import android.content.Context
 import android.graphics.Canvas
 import android.os.SystemClock
 import io.github.thien21112005.slash.core.GameWorld
+import io.github.thien21112005.slash.BuildConfig
+import io.github.thien21112005.slash.core.GameConfig
 import io.github.thien21112005.slash.core.HandSample
+import io.github.thien21112005.slash.core.RateMeter
 import io.github.thien21112005.slash.core.SlashEvent
 import io.github.thien21112005.slash.core.TrackingStatus
 import io.github.thien21112005.slash.core.Viewport
@@ -41,6 +44,9 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
     private var hand: HandSample? = null
     private val slashDetector = SlashDetector()
 
+    private val debug: DebugReadout? = if (BuildConfig.DEBUG) DebugReadout() else null
+    private val drawRate = RateMeter()
+
     fun onScreenSizeChanged(width: Int, height: Int) {
         renderer.onScreenSizeChanged(width, height)
     }
@@ -59,6 +65,13 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
         val previous = hand
         hand = feed.latestSample()
         updateHandSlash(previous, hand)
+        debug?.let { d ->
+            d.inferenceFps = feed.stats.inferenceFps
+            d.latencyMs = feed.stats.latencyMs
+            d.handSpeed = slashDetector.lastSpeed
+            d.speedThreshold = GameConfig.Slash.SPEED_THRESHOLD
+            d.slashState = slashDetector.state
+        }
 
         input.drain { command ->
             when (command) {
@@ -86,6 +99,8 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
     }
 
     override fun draw(canvas: Canvas) {
-        renderer.draw(canvas, world, SystemClock.uptimeMillis(), handStatus, hand)
+        val now = SystemClock.uptimeMillis()
+        debug?.let { it.loopFps = drawRate.tick(now) }
+        renderer.draw(canvas, world, now, handStatus, hand, debug)
     }
 }

@@ -32,6 +32,7 @@ class GameRenderer(context: Context) {
     private val entities = EntityRenderer()
     private val hud = HudRenderer(context)
     private val handCursor = HandCursorRenderer(context)
+    private val debugOverlay = DebugOverlayRenderer()
 
     private val blitPaint = Paint().apply {
         isFilterBitmap = false
@@ -59,12 +60,14 @@ class GameRenderer(context: Context) {
         nowMs: Long,
         handStatus: TrackingStatus,
         hand: HandSample?,
+        debug: DebugReadout?,
     ) {
         drawBackground(frameCanvas)
         entities.draw(frameCanvas, world.entities)
         trail.draw(frameCanvas, nowMs)
         hud.draw(frameCanvas, world, nowMs)
         handCursor.draw(frameCanvas, handStatus, hand)
+        if (debug != null) debugOverlay.draw(frameCanvas, debug)
 
         screen.drawColor(Palette.BG)
         val vp = viewport ?: return
