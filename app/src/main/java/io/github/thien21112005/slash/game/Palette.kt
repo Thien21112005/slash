@@ -7,5 +7,8 @@ object Palette {
     const val MAGENTA = 0xFFFF2BD6.toInt()
     const val VIOLET = 0xFF8A5CFF.toInt()
     const val HAZARD = 0xFFFF6A3D.toInt()
+    const val SPARK = 0xFFFFD84A.toInt()
+    const val GREY = 0xFF6B6680.toInt()
     const val TEXT = 0xFFE8E6F0.toInt()
+    const val WHITE = 0xFFFFFFFF.toInt()
 }
