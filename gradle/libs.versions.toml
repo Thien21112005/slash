@@ -2,13 +2,16 @@
 agp = "8.13.2"
 kotlin = "2.3.21"
 androidx-core = "1.17.0"
-# Added at M2 (hand tracking); evaluate the 1.x line of tasks-vision at that point.
+androidx-activity = "1.11.0"
 camerax = "1.5.1"
+# 1.x of tasks-vision requires minSdk 28; stay on 0.10.x while minSdk is 24 (doc/plans/M2-hand-tracking.md).
 mediapipe-tasks = "0.10.26.1"
 junit = "5.14.5"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core" }
+androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "androidx-activity" }
+camerax-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
 camerax-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 camerax-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 camerax-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
