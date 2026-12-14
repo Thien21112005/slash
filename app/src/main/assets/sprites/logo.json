@@ -1,0 +1,163 @@
+{
+ "frames": [
+  {
+   "filename": "logo 0.aseprite",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 48
+   },
+   "duration": 900
+  },
+  {
+   "filename": "logo 1.aseprite",
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "logo 2.aseprite",
+   "frame": {
+    "x": 384,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "logo 3.aseprite",
+   "frame": {
+    "x": 576,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 48
+   },
+   "duration": 50
+  },
+  {
+   "filename": "logo 4.aseprite",
+   "frame": {
+    "x": 768,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 48
+   },
+   "duration": 70
+  },
+  {
+   "filename": "logo 5.aseprite",
+   "frame": {
+    "x": 960,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 192,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 48
+   },
+   "duration": 120
+  }
+ ],
+ "meta": {
+  "app": "SLASH.exe tools/art (Aseprite compatible)",
+  "version": "1.3",
+  "image": "logo.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1152,
+   "h": 48
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "glitch",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ],
+  "layers": [
+   {
+    "name": "art",
+    "opacity": 255,
+    "blendMode": "normal"
+   }
+  ],
+  "slices": []
+ }
+}
