@@ -15,6 +15,7 @@ import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
 import io.github.thien21112005.slash.core.GameConfig
 import io.github.thien21112005.slash.core.HandSample
+import io.github.thien21112005.slash.core.RateMeter
 import io.github.thien21112005.slash.core.TrackingStatus
 import io.github.thien21112005.slash.core.Vec2
 import io.github.thien21112005.slash.core.hand.CoordinateMapper
@@ -22,6 +23,7 @@ import io.github.thien21112005.slash.core.hand.HandCandidate
 import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.core.hand.HandSelector
 import io.github.thien21112005.slash.core.hand.HandSmoother
+import io.github.thien21112005.slash.core.hand.TrackingStats
 import io.github.thien21112005.slash.core.hand.PalmCenter
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -49,6 +51,10 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
 
     private val sample = AtomicReference<HandSample?>(null)
 
+    @Volatile
+    override var stats: TrackingStats = TrackingStats.NONE
+        private set
+
     /** Bumped on every [open] and [close]; results from an older session are dropped. */
     @Volatile
     private var session = 0
@@ -61,6 +67,7 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
     private val smoother = HandSmoother()
     private val selector = HandSelector()
     private var resultSession = -1
+    private val resultRate = RateMeter()
 
     override fun latestSample(): HandSample? {
         val latest = sample.get() ?: return null
@@ -73,6 +80,7 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
         val current = ++session
         status = TrackingStatus.LOADING
         sample.set(null)
+        stats = TrackingStats.NONE
         executor.execute {
             if (current != session) return@execute
             closeLandmarker()
@@ -86,6 +94,7 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
         session++
         status = TrackingStatus.OFF
         sample.set(null)
+        stats = TrackingStats.NONE
         if (!executor.isShutdown) executor.execute { closeLandmarker() }
     }
 
@@ -149,7 +158,11 @@ class HandTracker(context: Context) : HandFeed, CameraFrameSink {
             resultSession = current
             selector.reset()
             smoother.reset()
+            resultRate.reset()
         }
+        // Frame timestamps come from the same clock, taken when the frame arrived.
+        val now = SystemClock.uptimeMillis()
+        stats = TrackingStats(resultRate.tick(now), now - result.timestampMs())
         val hands = result.landmarks()
         val candidates = hands.mapIndexedNotNull { i, landmarks ->
             if (landmarks.size < HAND_LANDMARKS) return@mapIndexedNotNull null
