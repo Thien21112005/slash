@@ -14,7 +14,7 @@
 | P | Chuẩn bị | Chốt quyết định, có repo, công cụ và quy ước | — | `[~]` |
 | M0 | Project scaffold | App mở được trên máy thật, canvas 640x360 scale đúng | P | `[x]` |
 | M1 | Gameplay bằng cảm ứng | Core loop chơi được bằng ngón tay, chưa cần camera | M0 | `[x]` |
-| M2 | Hand tracking | Thấy được bàn tay qua camera, theo dõi ổn định | M0 (nên xong M1) | `[~]` |
+| M2 | Hand tracking | Thấy được bàn tay qua camera, theo dõi ổn định | M0 (nên xong M1) | `[x]` |
 | M3 | Slash detection | Vung tay thì chém, đứng yên thì không | M1, M2 | `[ ]` |
 | M4 | Game feel | Lượt chơi hoàn chỉnh, phản hồi thuyết phục | M3 | `[ ]` |
 | M5 | Thiết bị & release build | Chạy ổn trên nhiều máy, có APK release đã ký | M4 | `[ ]` |
@@ -123,8 +123,8 @@ Hai track chạy song song (xem mục 10):
 
 ### Test gate
 - [x] Camera chỉ bật sau khi bấm nút; hộp thoại giải thích hiện trước hộp thoại hệ thống.
-- [ ] Từ chối quyền không làm app crash, có đường quay về chơi bằng cảm ứng.
-- [ ] Đưa tay sang trái (của người chơi) thì cursor sang trái màn hình, ở cả hai hướng ngang của máy.
+- [x] Từ chối quyền không làm app crash, có đường quay về chơi bằng cảm ứng.
+- [x] Đưa tay sang trái (của người chơi) thì cursor sang trái màn hình, ở cả hai hướng ngang của máy.
 - [x] Tay ra khỏi khung thì hiện trạng thái mất tracking ("ĐANG TÌM TAY").
 - [x] Không có log landmark hay frame: `HandTracker` chỉ log cảnh báo khi lỗi (không kèm dữ liệu tay).
 
@@ -132,7 +132,8 @@ Hai track chạy song song (xem mục 10):
 - Model chạy bằng GPU delegate; HUD chuyển ĐANG TÌM TAY sang ĐÃ THẤY TAY, con trỏ hiện tại vị trí cổ tay.
 - Bấm TẮT CAMERA thì camera trước ngắt kết nối ngay (`dumpsys media.camera`), không crash.
 - APK chỉ xin `CAMERA`; model nằm trong APK dạng không nén.
-- Còn chờ người chơi thử: hướng trái/phải, xoay máy 180°, từ chối quyền, "Để sau", về màn hình chính.
+- Người chơi đã thử và xác nhận: hướng trái/phải, xoay máy 180°, từ chối quyền, "Để sau", về màn hình chính.
+- Phản hồi: cầm máy ngang thì camera khó thấy tay; chuyển sang màn hình dọc ở M3 (ADR 0002).
 - Ghi chú cho M3: neo con trỏ ở cổ tay nên khi giơ cả bàn tay, cổ tay hay nằm sát mép dưới khung; cân nhắc dùng tâm lòng bàn tay hoặc đầu ngón trỏ.
 
 ### Rủi ro
