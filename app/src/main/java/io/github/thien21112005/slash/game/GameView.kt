@@ -1,9 +1,11 @@
 package io.github.thien21112005.slash.game
 
 import android.content.Context
+import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import androidx.core.view.ViewCompat
 import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.frame.FrameExchange
 import io.github.thien21112005.slash.input.InputQueue
@@ -52,6 +54,20 @@ class GameView @JvmOverloads constructor(
 
     override fun performClick(): Boolean = super.performClick()
 
+    /**
+     * Swipes that start at a screen edge would trigger the system back gesture and leave
+     * the game. Android lets an app take back at most 200 dp of each edge, so keep the band
+     * around the middle of the screen, where most slashes cross the edges.
+     */
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (!changed) return
+        val band = (EDGE_EXCLUSION_DP * resources.displayMetrics.density).toInt()
+        val centerY = (bottom - top) / 2
+        val rect = Rect(0, centerY - band / 2, right - left, centerY + band / 2)
+        ViewCompat.setSystemGestureExclusionRects(this, listOf(rect))
+    }
+
     override fun surfaceCreated(holder: SurfaceHolder) {
         loop = GameLoop(holder, screen).also { it.start() }
     }
@@ -65,5 +81,9 @@ class GameView @JvmOverloads constructor(
         loop = null
         // The loop thread has stopped, so touching the world from here is safe.
         screen.onLoopStopped()
+    }
+
+    private companion object {
+        const val EDGE_EXCLUSION_DP = 200
     }
 }
