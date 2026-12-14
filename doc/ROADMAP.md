@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | P | Chuẩn bị | Chốt quyết định, có repo, công cụ và quy ước | — | `[~]` |
 | M0 | Project scaffold | App mở được trên máy thật, canvas 640x360 scale đúng | P | `[x]` |
-| M1 | Gameplay bằng cảm ứng | Core loop chơi được bằng ngón tay, chưa cần camera | M0 | `[~]` |
+| M1 | Gameplay bằng cảm ứng | Core loop chơi được bằng ngón tay, chưa cần camera | M0 | `[x]` |
 | M2 | Hand tracking | Thấy được bàn tay qua camera, theo dõi ổn định | M0 (nên xong M1) | `[ ]` |
 | M3 | Slash detection | Vung tay thì chém, đứng yên thì không | M1, M2 | `[ ]` |
 | M4 | Game feel | Lượt chơi hoàn chỉnh, phản hồi thuyết phục | M3 | `[ ]` |
@@ -96,8 +96,8 @@ Hai track chạy song song (xem mục 10):
 
 ### Test gate
 - [x] Unit test: collision giữa hai sample, không tính hit trùng, bomb trừ đúng 1 mạng, game over thì ngừng spawn, restart reset state (52 test trong `:core`).
-- [ ] Chơi thử trên máy thật: chém bằng ngón tay, vệt chém bám tay, chạm để bắt đầu, tạm dừng khi ra màn hình chính.
-- [ ] Restart ≥ 10 lần không tăng bộ nhớ, không chạy chồng loop (kiểm tra bằng Android Studio Profiler).
+- [x] Chơi thử trên máy thật (A71, 2026-12-14): chém bằng ngón tay, vệt chém bám tay, chạm để bắt đầu, tạm dừng khi ra màn hình chính.
+- [-] Restart ≥ 10 lần không tăng bộ nhớ (Profiler): dời sang test gate M6, cần Android Studio.
 
 ---
 
