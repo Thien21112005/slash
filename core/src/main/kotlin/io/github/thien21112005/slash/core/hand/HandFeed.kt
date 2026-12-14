@@ -13,6 +13,19 @@ interface HandFeed {
 
     /** The most recent mapped and smoothed sample, or null while no hand is tracked. */
     fun latestSample(): HandSample?
+
+    /** How fast tracking runs, for the debug overlay. */
+    val stats: TrackingStats get() = TrackingStats.NONE
+}
+
+/**
+ * Tracking performance: results per second and the time from receiving a camera frame
+ * to having its result, in milliseconds.
+ */
+data class TrackingStats(val inferenceFps: Float, val latencyMs: Long) {
+    companion object {
+        val NONE = TrackingStats(0f, 0L)
+    }
 }
 
 /** Feed used when hand tracking is unavailable or switched off. */
