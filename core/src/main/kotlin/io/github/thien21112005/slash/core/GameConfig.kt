@@ -57,6 +57,14 @@ object GameConfig {
         const val MAX_DT_MS = 150L
     }
 
+    object Touch {
+        /** Shorter drag segments (game pixels) are merged into the next one. */
+        const val MIN_SEGMENT = 2f
+
+        /** A touch that never moves farther than this (game pixels) is a tap, not a slash. */
+        const val TAP_SLOP = 6f
+    }
+
     object Trail {
         const val MAX_POINTS = 32
         const val MAX_AGE_MS = 120L
