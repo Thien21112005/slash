@@ -38,6 +38,8 @@ class EffectRenderer(private val sprites: Sprites) {
 
     private var clockMs = 0L
     private var shakeUntilMs = 0L
+    private var whiteFlashAtMs = Long.MIN_VALUE
+    private var hurtAtMs = Long.MIN_VALUE
 
     private val spritePaint = Paint().apply {
         isAntiAlias = false
@@ -71,6 +73,8 @@ class EffectRenderer(private val sprites: Sprites) {
         popups.clear()
         banners.clear()
         shakeUntilMs = 0L
+        whiteFlashAtMs = Long.MIN_VALUE
+        hurtAtMs = Long.MIN_VALUE
     }
 
     /**
@@ -94,6 +98,11 @@ class EffectRenderer(private val sprites: Sprites) {
         burst(entity.x, entity.y, dirX, dirY, colors, count, if (entity.kind.isHazard) 260f else 170f)
         if (entity.kind.isHazard) {
             shakeUntilMs = clockMs + SHAKE_MS
+            whiteFlashAtMs = clockMs
+            hurtAtMs = clockMs
+        }
+        if (entity.kind == EntityKind.DATA_CORE) {
+            flashes += Flash(sprites.shockwave, "ring", entity.x, entity.y, 0f, clockMs)
         }
         if (points != null) {
             val color = if (entity.kind == EntityKind.DATA_CORE) PixelDigits.Color.PINK else PixelDigits.Color.GOLD
@@ -111,6 +120,7 @@ class EffectRenderer(private val sprites: Sprites) {
         // One banner per swing: a bigger count replaces the smaller one.
         banners.removeAll { it.tag == "double" || it.tag == "triple" || it.tag == "multi" }
         banners += Banner(tag, clampX(x), (y - 44f).coerceAtLeast(BANNER_TOP), null, clockMs)
+        flashes += Flash(sprites.shockwave, "ring", x, y, 0f, clockMs)
     }
 
     /** The multiplier went up. */
@@ -141,6 +151,32 @@ class EffectRenderer(private val sprites: Sprites) {
                 (PARTICLE_MS * (0.6f + random.nextFloat() * 0.4f)).toLong(),
                 clockMs,
             )
+        }
+    }
+
+    /** Full-frame flashes, drawn over everything else in the frame. */
+    fun drawOverlays(canvas: Canvas) {
+        val w = GameConfig.WIDTH.toFloat()
+        val h = GameConfig.HEIGHT.toFloat()
+        val sinceHurt = clockMs - hurtAtMs
+        if (hurtAtMs != Long.MIN_VALUE && sinceHurt < HURT_MS) {
+            // A red pixel frame around the screen, three bands, fading out.
+            val fade = 1f - sinceHurt.toFloat() / HURT_MS
+            for ((band, alpha) in HURT_BANDS.withIndex()) {
+                pixelPaint.color = HURT_RED
+                pixelPaint.alpha = (alpha * fade).toInt()
+                val inset = band * HURT_BAND
+                canvas.drawRect(inset, inset, w - inset, inset + HURT_BAND, pixelPaint)
+                canvas.drawRect(inset, h - inset - HURT_BAND, w - inset, h - inset, pixelPaint)
+                canvas.drawRect(inset, inset + HURT_BAND, inset + HURT_BAND, h - inset - HURT_BAND, pixelPaint)
+                canvas.drawRect(w - inset - HURT_BAND, inset + HURT_BAND, w - inset, h - inset - HURT_BAND, pixelPaint)
+            }
+        }
+        val sinceFlash = clockMs - whiteFlashAtMs
+        if (whiteFlashAtMs != Long.MIN_VALUE && sinceFlash < WHITE_FLASH_MS) {
+            pixelPaint.color = Palette.WHITE
+            pixelPaint.alpha = (WHITE_FLASH_ALPHA * (1f - sinceFlash.toFloat() / WHITE_FLASH_MS)).toInt()
+            canvas.drawRect(0f, 0f, w, h, pixelPaint)
         }
     }
 
@@ -199,6 +235,12 @@ class EffectRenderer(private val sprites: Sprites) {
         const val POPUP_RISE = 28f
         const val POP_FRACTION = 0.12f
         const val BANNER_HOLD_MS = 450L
+        const val WHITE_FLASH_MS = 160L
+        const val WHITE_FLASH_ALPHA = 170
+        const val HURT_MS = 500L
+        const val HURT_BAND = 6f
+        val HURT_BANDS = intArrayOf(150, 90, 40)
+        const val HURT_RED = 0xFFFF2B4A.toInt()
         const val BANNER_RISE = 10f
         const val BANNER_HALF_WIDTH = 64f
         const val BANNER_TOP = 70f

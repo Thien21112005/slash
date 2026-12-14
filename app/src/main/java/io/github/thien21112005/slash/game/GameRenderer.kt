@@ -97,6 +97,7 @@ class GameRenderer(context: Context, buttons: HudButtons) {
         trail.draw(frameCanvas, nowMs)
         hud.draw(frameCanvas, world, nowMs)
         blade.draw(frameCanvas, handStatus, handTip, handGrip, nowMs)
+        effects.drawOverlays(frameCanvas)
         if (debug != null) debugOverlay.draw(frameCanvas, debug)
 
         screen.drawColor(Palette.BG)

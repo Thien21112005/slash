@@ -58,6 +58,9 @@ class GameScreen(
 
     private var camera: Bitmap? = null
 
+    /** Seconds the world stays frozen after a big hit. */
+    private var hitStopSec = 0f
+
     /** Multiplier last announced, so each step up shows the combo banner once. */
     private var shownMultiplier = 1
 
@@ -105,15 +108,20 @@ class GameScreen(
                 is InputCommand.Press -> press(command.button)
             }
         }
-        world.update(dtSeconds)
-        for (entity in world.missedLastUpdate) renderer.effects.onMiss(entity.x)
+        // Hit stop: the world and its effects freeze for a moment after a big hit.
+        if (hitStopSec > 0f) {
+            hitStopSec -= dtSeconds
+        } else {
+            world.update(dtSeconds)
+            if (world.phase != Phase.PAUSED) renderer.effects.update(dtSeconds)
+            for (entity in world.missedLastUpdate) renderer.effects.onMiss(entity.x)
+        }
         val multiplier = world.combo.multiplier
         if (multiplier > shownMultiplier) renderer.effects.onComboUp(multiplier)
         shownMultiplier = multiplier
         buttons.cameraOn = handStatus != TrackingStatus.OFF
         buttons.runActive = world.run.isActive
         buttons.paused = world.phase == Phase.PAUSED
-        if (world.phase != Phase.PAUSED) renderer.effects.update(dtSeconds)
     }
 
     private fun press(button: HudButton) {
@@ -163,7 +171,9 @@ class GameScreen(
         val hits = world.onSlash(event)
         for (hit in hits) renderer.effects.onHit(hit.entity, dirX, dirY, hit.score?.points)
         val best = hits.mapNotNull { it.score }.maxByOrNull { it.burst }
+        if (hits.any { it.entity.kind.isHazard }) hitStopSec = maxOf(hitStopSec, BOMB_HIT_STOP_SEC)
         if (best != null && best.burst >= 2) {
+            hitStopSec = maxOf(hitStopSec, MULTI_HIT_STOP_SEC)
             val last = hits.last { it.score != null }.entity
             renderer.effects.onMultiSlash(best.burst, last.x, last.y)
         }
@@ -175,5 +185,10 @@ class GameScreen(
         val shownTip = cursor.update(hand?.let { Vec2(it.x, it.y) }, now)
         val grip = hand?.let { Vec2(it.gripX, it.gripY) }
         renderer.draw(canvas, world, now, handStatus, shownTip, grip, debug, camera)
+    }
+
+    private companion object {
+        const val MULTI_HIT_STOP_SEC = 0.045f
+        const val BOMB_HIT_STOP_SEC = 0.08f
     }
 }
