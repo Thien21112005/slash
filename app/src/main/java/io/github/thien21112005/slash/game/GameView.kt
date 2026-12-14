@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import io.github.thien21112005.slash.core.hand.HandFeed
+import io.github.thien21112005.slash.frame.FrameExchange
 import io.github.thien21112005.slash.input.InputQueue
 import io.github.thien21112005.slash.input.TouchSlashInput
 
@@ -32,6 +33,13 @@ class GameView @JvmOverloads constructor(
         get() = screen.handFeed
         set(value) {
             screen.handFeed = value
+        }
+
+    /** Camera frames drawn full screen behind the game while the camera is on. */
+    var cameraFrames: FrameExchange?
+        get() = screen.cameraFrames
+        set(value) {
+            screen.cameraFrames = value
         }
 
     override fun performClick(): Boolean = super.performClick()

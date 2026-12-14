@@ -3,7 +3,10 @@ package io.github.thien21112005.slash.core
 /** Point or vector in game coordinates (logical pixels, see [GameConfig.WIDTH] x [GameConfig.HEIGHT]). */
 data class Vec2(val x: Float, val y: Float)
 
-/** One hand position sample, normalized to the play area (0..1), already mirrored and smoothed. */
+/**
+ * One hand position sample, normalized (0..1), already mirrored and smoothed. From a
+ * hand feed it is relative to the camera image; in gameplay, relative to the play area.
+ */
 data class HandSample(
     val x: Float,
     val y: Float,

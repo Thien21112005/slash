@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
         camera = CameraController(this, this)
         tracker = HandTracker(this, frames)
         gameView.handFeed = tracker
+        gameView.cameraFrames = frames
         permission = CameraPermissionFlow(this) { setCameraOn(true) }
         cameraToggle.setOnClickListener {
             if (cameraOn) setCameraOn(false) else permission.request()

@@ -41,11 +41,6 @@ object GameConfig {
         const val START = 3
     }
 
-    object Mapping {
-        /** Fraction of the camera frame ignored on each edge, so players need not reach the border. */
-        const val EDGE_MARGIN = 0.1f
-    }
-
     /** One Euro filter on hand positions (play-area units, seconds). */
     object Smoothing {
         /** Cutoff while the hand is still, in Hz: lower removes more jitter. */

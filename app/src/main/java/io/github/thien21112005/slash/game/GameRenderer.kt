@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.PorterDuff
 import android.graphics.RectF
 import androidx.core.graphics.createBitmap
 import io.github.thien21112005.slash.core.GameConfig
@@ -11,11 +12,13 @@ import io.github.thien21112005.slash.core.GameWorld
 import io.github.thien21112005.slash.core.TrackingStatus
 import io.github.thien21112005.slash.core.Vec2
 import io.github.thien21112005.slash.core.Viewport
+import io.github.thien21112005.slash.core.hand.CameraFit
 
 /**
  * Draws the game into a fixed 360x640 bitmap, then scales it to the screen with
- * nearest-neighbor filtering so pixel art stays crisp. Layer order: background,
- * entities, trail, HUD, hand cursor.
+ * nearest-neighbor filtering so pixel art stays crisp. With the camera on, the camera
+ * image covers the whole screen under a dark tint and the game frame is transparent.
+ * Layer order: camera or background, entities, trail, HUD, hand cursor.
  */
 class GameRenderer(context: Context) {
 
@@ -27,6 +30,9 @@ class GameRenderer(context: Context) {
     var viewport: Viewport? = null
         private set
     private val destination = RectF()
+    private val cameraDestination = RectF()
+    private var screenWidth = 0
+    private var screenHeight = 0
 
     val trail = TrailRenderer()
     private val entities = EntityRenderer()
@@ -41,8 +47,12 @@ class GameRenderer(context: Context) {
     }
     private val gridPaint = Paint().apply {
         color = Palette.CYAN
-        alpha = 30
+        alpha = GRID_ALPHA
         strokeWidth = 1f
+    }
+    private val tintPaint = Paint().apply {
+        color = Palette.BG
+        alpha = CAMERA_TINT_ALPHA
     }
     private val borderPaint = Paint().apply {
         color = Palette.MAGENTA
@@ -51,8 +61,18 @@ class GameRenderer(context: Context) {
     }
 
     fun onScreenSizeChanged(width: Int, height: Int) {
+        screenWidth = width
+        screenHeight = height
         viewport = Viewport.fit(width, height)
     }
+
+    /** How a camera image of this size is placed to cover the screen, or null before layout. */
+    fun cameraFit(imageWidth: Int, imageHeight: Int): CameraFit? =
+        if (screenWidth == 0 || screenHeight == 0) {
+            null
+        } else {
+            CameraFit.cover(imageWidth, imageHeight, screenWidth, screenHeight)
+        }
 
     fun draw(
         screen: Canvas,
@@ -61,8 +81,14 @@ class GameRenderer(context: Context) {
         handStatus: TrackingStatus,
         handCursor: Vec2?,
         debug: DebugReadout?,
+        camera: Bitmap?,
     ) {
-        drawBackground(frameCanvas)
+        if (camera != null) {
+            frameCanvas.drawColor(0, PorterDuff.Mode.CLEAR)
+            drawCameraGrid(frameCanvas)
+        } else {
+            drawBackground(frameCanvas)
+        }
         entities.draw(frameCanvas, world.entities)
         trail.draw(frameCanvas, nowMs)
         hud.draw(frameCanvas, world, nowMs)
@@ -70,16 +96,34 @@ class GameRenderer(context: Context) {
         if (debug != null) debugOverlay.draw(frameCanvas, debug)
 
         screen.drawColor(Palette.BG)
+        if (camera != null) drawCamera(screen, camera)
         val vp = viewport ?: return
         destination.set(vp.offsetX, vp.offsetY, vp.offsetX + vp.width, vp.offsetY + vp.height)
         screen.drawBitmap(frame, null, destination, blitPaint)
     }
 
+    private fun drawCamera(screen: Canvas, camera: Bitmap) {
+        val fit = cameraFit(camera.width, camera.height) ?: return
+        cameraDestination.set(fit.offsetX, fit.offsetY, fit.offsetX + fit.width, fit.offsetY + fit.height)
+        screen.drawBitmap(camera, null, cameraDestination, blitPaint)
+        screen.drawRect(0f, 0f, screenWidth.toFloat(), screenHeight.toFloat(), tintPaint)
+    }
+
+    /** A faint grid and border over the camera keep the play area readable. */
+    private fun drawCameraGrid(c: Canvas) {
+        gridPaint.alpha = CAMERA_GRID_ALPHA
+        drawGrid(c)
+        gridPaint.alpha = GRID_ALPHA
+    }
+
     private fun drawBackground(c: Canvas) {
+        c.drawColor(Palette.BG)
+        drawGrid(c)
+    }
+
+    private fun drawGrid(c: Canvas) {
         val w = GameConfig.WIDTH.toFloat()
         val h = GameConfig.HEIGHT.toFloat()
-        c.drawColor(Palette.BG)
-
         var x = 0f
         while (x <= w) {
             c.drawLine(x, 0f, x, h, gridPaint)
@@ -95,5 +139,8 @@ class GameRenderer(context: Context) {
 
     private companion object {
         const val GRID_STEP = 32f
+        const val GRID_ALPHA = 30
+        const val CAMERA_GRID_ALPHA = 16
+        const val CAMERA_TINT_ALPHA = 110
     }
 }

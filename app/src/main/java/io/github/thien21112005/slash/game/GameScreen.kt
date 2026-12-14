@@ -1,6 +1,7 @@
 package io.github.thien21112005.slash.game
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.SystemClock
 import io.github.thien21112005.slash.core.GameWorld
@@ -17,6 +18,7 @@ import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.core.hand.NoHandFeed
 import io.github.thien21112005.slash.core.hand.SlashDetector
 import io.github.thien21112005.slash.core.system.Phase
+import io.github.thien21112005.slash.frame.FrameExchange
 import io.github.thien21112005.slash.input.InputCommand
 import io.github.thien21112005.slash.input.InputQueue
 
@@ -40,6 +42,12 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
     /** Set from the UI thread; read once per tick by the loop. */
     @Volatile
     var handFeed: HandFeed = NoHandFeed
+
+    /** Upright camera frames to draw behind the game; set from the UI thread. */
+    @Volatile
+    var cameraFrames: FrameExchange? = null
+
+    private var camera: Bitmap? = null
 
     // Hand state for this tick, read in update and reused by draw (same thread).
     private var handStatus = TrackingStatus.OFF
@@ -65,8 +73,10 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
     override fun update(dtSeconds: Float) {
         val feed = handFeed
         handStatus = feed.status
+        // A frame may still be published right after the camera stops: only draw while on.
+        camera = if (handStatus == TrackingStatus.OFF) null else cameraFrames?.latest()
         val previous = hand
-        hand = feed.latestSample()
+        hand = feed.latestSample()?.let(::toPlayArea)
         updateHandSlash(previous, hand)
         debug?.let { d ->
             d.inferenceFps = feed.stats.inferenceFps
@@ -83,6 +93,18 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
             }
         }
         world.update(dtSeconds)
+    }
+
+    /**
+     * The feed reports positions in the camera image; place them where that image is drawn,
+     * so the cursor sits on the hand seen on screen. No hand until a frame is shown.
+     */
+    private fun toPlayArea(sample: HandSample): HandSample? {
+        val frame = camera ?: return null
+        val vp = viewport ?: return null
+        val fit = renderer.cameraFit(frame.width, frame.height) ?: return null
+        val p = fit.toPlayArea(sample.x, sample.y, vp)
+        return sample.copy(x = p.x, y = p.y)
     }
 
     /** Hand slashes go through the same path as touch slashes. */
@@ -105,6 +127,6 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
         val now = SystemClock.uptimeMillis()
         debug?.let { it.loopFps = drawRate.tick(now) }
         val shownCursor = cursor.update(hand?.let { Vec2(it.x, it.y) }, now)
-        renderer.draw(canvas, world, now, handStatus, shownCursor, debug)
+        renderer.draw(canvas, world, now, handStatus, shownCursor, debug, camera)
     }
 }

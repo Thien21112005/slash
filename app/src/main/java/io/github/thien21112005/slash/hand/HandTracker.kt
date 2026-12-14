@@ -16,7 +16,6 @@ import io.github.thien21112005.slash.core.HandSample
 import io.github.thien21112005.slash.core.RateMeter
 import io.github.thien21112005.slash.core.TrackingStatus
 import io.github.thien21112005.slash.core.Vec2
-import io.github.thien21112005.slash.core.hand.CoordinateMapper
 import io.github.thien21112005.slash.core.hand.HandCandidate
 import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.core.hand.HandSelector
@@ -189,8 +188,8 @@ class HandTracker(
         }
         val palm = candidates[chosen].position
         val confidence = candidates[chosen].score
-        val mapped = CoordinateMapper.toPlayArea(palm.x, palm.y)
-        val smoothed = smoother.filter(mapped.x, mapped.y, result.timestampMs())
+        // Positions stay in the upright camera image; the game places them where it draws it.
+        val smoothed = smoother.filter(palm.x, palm.y, result.timestampMs())
         sample.set(HandSample(smoothed.x, smoothed.y, result.timestampMs(), confidence))
         status = if (confidence < GameConfig.Tracking.LOW_CONFIDENCE) {
             TrackingStatus.LOW_CONFIDENCE

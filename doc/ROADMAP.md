@@ -291,7 +291,6 @@ Theo §07. Asset thay sau khi gameplay của entity đó đã ổn định. Spri
 | `Slash.MIN_CONFIDENCE` | Ngưỡng confidence | 0.6 | |
 | `Slash.MAX_DT_MS` | Bỏ mẫu khi `dt` lớn hơn | 150 | |
 | `Trail.MAX_AGE_MS` | Tuổi tối đa điểm trail | 120 | |
-| `Mapping.EDGE_MARGIN` | Bỏ lề khung camera | 0.1 | |
 | `Combo.WINDOW_MS` | Combo window | 800 | |
 | `Caps.MAX_ENTITIES` / `MAX_PARTICLES` | Giới hạn | 30 / 300 | |
 

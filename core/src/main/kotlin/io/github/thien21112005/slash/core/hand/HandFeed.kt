@@ -11,7 +11,11 @@ import io.github.thien21112005.slash.core.TrackingStatus
 interface HandFeed {
     val status: TrackingStatus
 
-    /** The most recent mapped and smoothed sample, or null while no hand is tracked. */
+    /**
+     * The most recent smoothed sample, or null while no hand is tracked. Positions are
+     * normalized (0..1) to the upright, mirrored camera image; the game maps them to the
+     * play area with [CameraFit].
+     */
     fun latestSample(): HandSample?
 
     /** How fast tracking runs, for the debug overlay. */
