@@ -18,7 +18,7 @@ import io.github.thien21112005.slash.core.hand.CameraFit
  * Draws the game into a fixed 360x640 bitmap, then scales it to the screen with
  * nearest-neighbor filtering so pixel art stays crisp. With the camera on, the camera
  * image covers the whole screen under a dark tint and the game frame is transparent.
- * Layer order: camera or backdrop, entities, effects, trail, HUD, hand cursor.
+ * Layer order: camera or backdrop, entities, effects, trail, HUD, blade.
  */
 class GameRenderer(context: Context, buttons: HudButtons) {
 
@@ -39,7 +39,7 @@ class GameRenderer(context: Context, buttons: HudButtons) {
     private val entities = EntityRenderer(sprites)
     val effects = EffectRenderer(context, sprites)
     private val hud = HudRenderer(context, sprites, buttons)
-    private val cursorRenderer = HandCursorRenderer(context, sprites)
+    val blade = BladeRenderer(context, sprites)
     private val debugOverlay = DebugOverlayRenderer(context)
 
     private val blitPaint = Paint().apply {
@@ -81,7 +81,8 @@ class GameRenderer(context: Context, buttons: HudButtons) {
         world: GameWorld,
         nowMs: Long,
         handStatus: TrackingStatus,
-        handCursor: Vec2?,
+        handTip: Vec2?,
+        handGrip: Vec2?,
         debug: DebugReadout?,
         camera: Bitmap?,
     ) {
@@ -95,7 +96,7 @@ class GameRenderer(context: Context, buttons: HudButtons) {
         effects.draw(frameCanvas)
         trail.draw(frameCanvas, nowMs)
         hud.draw(frameCanvas, world, nowMs)
-        cursorRenderer.draw(frameCanvas, handStatus, handCursor, nowMs)
+        blade.draw(frameCanvas, handStatus, handTip, handGrip, nowMs)
         if (debug != null) debugOverlay.draw(frameCanvas, debug)
 
         screen.drawColor(Palette.BG)

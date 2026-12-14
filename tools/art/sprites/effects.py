@@ -1,12 +1,12 @@
-"""Effects: bomb explosion, slash impact crescent, spark burst, hand cursor."""
+"""Effects: bomb explosion, slash impact crescent, spark burst."""
 
 from __future__ import annotations
 
 import math
 import random
 
-from palette import CYAN, GREY, GREY_LIGHT, HAZARD, INK, MAGENTA, SPARK, STEEL, WHITE
-from pixel import Canvas, Sheet, dither, with_alpha
+from palette import CYAN, HAZARD, MAGENTA, SPARK, STEEL, WHITE
+from pixel import Canvas, Sheet, dither
 from sprites.entities import Debris
 
 # ---------------------------------------------------------------------------------------
@@ -166,36 +166,5 @@ def spark() -> Sheet:
     return sheet
 
 
-# ---------------------------------------------------------------------------------------
-# Hand cursor, 16x16: corner brackets that breathe, solid or dashed
-# ---------------------------------------------------------------------------------------
-
-CURSOR = 16
-
-
-def cursor_frame(offset: int, main, corner, center, arm: int, dashed: bool) -> Canvas:
-    f = Canvas(CURSOR, CURSOR)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            x0 = 7 + (offset if sx > 0 else -offset) + (1 if sx > 0 else 0)
-            y0 = 7 + (offset if sy > 0 else -offset) + (1 if sy > 0 else 0)
-            for k in range(arm + 1):
-                if dashed and k == 1:
-                    continue
-                f.set(x0 - sx * k, y0, main)
-                f.set(x0, y0 - sy * k, main)
-            f.set(x0, y0, corner)
-    f.rect(7, 7, 2, 2, center)
-    f.outline(with_alpha(INK, 200))
-    return f
-
-
-def cursor() -> Sheet:
-    sheet = Sheet("cursor", CURSOR, CURSOR)
-    sheet.add("track", [cursor_frame(o, CYAN[3], WHITE, WHITE, 2, False) for o in (4, 5, 6, 5)], 90)
-    sheet.add("weak", [cursor_frame(o, GREY, GREY_LIGHT, GREY_LIGHT, 2, True) for o in (5, 5, 6, 6)], 140)
-    return sheet
-
-
 def build() -> list[Sheet]:
-    return [explosion(), slash_hit(), spark(), cursor()]
+    return [explosion(), slash_hit(), spark()]

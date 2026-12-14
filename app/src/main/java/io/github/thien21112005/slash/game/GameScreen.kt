@@ -123,7 +123,7 @@ class GameScreen(
 
     /**
      * The feed reports positions in the camera image; place them where that image is drawn,
-     * so the cursor sits on the hand seen on screen. No hand until a frame is shown.
+     * so the blade sits on the hand seen on screen. No hand until a frame is shown.
      */
     private fun toPlayArea(sample: HandSample): HandSample? {
         val frame = camera ?: return null
@@ -147,6 +147,7 @@ class GameScreen(
 
     private fun slash(event: SlashEvent) {
         renderer.trail.add(event)
+        renderer.blade.onSlash(event)
         val dx = event.to.x - event.from.x
         val dy = event.to.y - event.from.y
         val length = hypot(dx, dy)
@@ -158,7 +159,8 @@ class GameScreen(
     override fun draw(canvas: Canvas) {
         val now = SystemClock.uptimeMillis()
         debug?.let { it.loopFps = drawRate.tick(now) }
-        val shownCursor = cursor.update(hand?.let { Vec2(it.x, it.y) }, now)
-        renderer.draw(canvas, world, now, handStatus, shownCursor, debug, camera)
+        val shownTip = cursor.update(hand?.let { Vec2(it.x, it.y) }, now)
+        val grip = hand?.let { Vec2(it.gripX, it.gripY) }
+        renderer.draw(canvas, world, now, handStatus, shownTip, grip, debug, camera)
     }
 }
