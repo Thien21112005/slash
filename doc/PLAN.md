@@ -10,11 +10,11 @@
 
 | Chủ đề | Quyết định |
 |---|---|
-| Nền tảng | Android native, `minSdk 24` (MediaPipe yêu cầu), `targetSdk`/`compileSdk 36`, chỉ màn hình ngang |
+| Nền tảng | Android native, `minSdk 24` (MediaPipe yêu cầu), `targetSdk`/`compileSdk 36`, chỉ màn hình dọc ([ADR 0002](adr/0002-portrait-orientation.md)) |
 | Ngôn ngữ | Kotlin 2.3, JVM target 17 |
 | Build | Gradle 8.14.9 (wrapper, đã pin SHA-256), Kotlin DSL, version catalog `gradle/libs.versions.toml`, AGP 8.13.2 |
 | Module | `:core` (Kotlin/JVM thuần) và `:app` (Android) |
-| Render | Engine tự viết: `SurfaceView` + thread riêng, vẽ vào bitmap **640x360**, scale số nguyên bằng nearest-neighbor |
+| Render | Engine tự viết: `SurfaceView` + thread riêng, vẽ vào bitmap **360x640** (dọc; M0–M2 dùng 640x360 ngang), scale số nguyên bằng nearest-neighbor |
 | Camera | CameraX 1.5 (`ImageAnalysis`, `STRATEGY_KEEP_ONLY_LATEST`) |
 | Hand tracking | MediaPipe Tasks Vision `HandLandmarker`, chế độ `LIVE_STREAM`, model đóng gói trong `assets/` |
 | UI ngoài game | Android View thuần (không dùng Compose) để APK nhẹ và ít phụ thuộc |
@@ -67,7 +67,7 @@ Quy tắc 2 và 3 được kiểm bằng task `./gradlew checkArchitecture` (đ�
 data class Vec2(val x: Float, val y: Float)
 data class HandSample(val x: Float, val y: Float, val timestampMs: Long, val confidence: Float) // 0..1, đã mirror + smooth
 data class SlashEvent(val id: Long, val from: Vec2, val to: Vec2, val speed: Float,
-                      val timestampMs: Long, val source: SlashSource)                       // tọa độ game 640x360
+                      val timestampMs: Long, val source: SlashSource)                       // tọa độ game 360x640
 enum class SlashSource { HAND, TOUCH }
 enum class TrackingStatus { OFF, LOADING, SEARCHING, TRACKING, LOW_CONFIDENCE, ERROR }
 ```

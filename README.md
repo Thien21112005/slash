@@ -22,7 +22,7 @@
 - Combo multiplier up to x5 and a bounded difficulty ramp.
 - Three lives, results screen and a locally saved best score.
 - Touch controls as a fallback when the camera is off.
-- Crisp pixel art: the game renders at 640x360 and scales by whole numbers.
+- Crisp pixel art: the game renders a portrait 360x640 frame and scales it by whole numbers.
 
 ### How it works
 
@@ -115,7 +115,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Commits follow [Conventional Commits](ht
 - Combo nhân điểm tối đa x5, độ khó tăng dần có giới hạn.
 - Ba mạng, màn hình kết quả, điểm cao nhất lưu trên máy.
 - Chơi bằng cảm ứng khi tắt camera.
-- Pixel art sắc nét: game render ở 640x360 và phóng to theo bội số nguyên.
+- Pixel art sắc nét: game render khung dọc 360x640 và phóng to theo bội số nguyên.
 
 ### Cách hoạt động
 

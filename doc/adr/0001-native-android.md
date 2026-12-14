@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-14
+- **Amended by:** [ADR 0002](0002-portrait-orientation.md): portrait, 360x640 frame
 
 ## Context
 
