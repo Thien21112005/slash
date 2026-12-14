@@ -3,31 +3,39 @@ package io.github.thien21112005.slash.game
 import android.content.Context
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import io.github.thien21112005.slash.input.InputQueue
+import io.github.thien21112005.slash.input.TouchSlashInput
 
 /**
  * Hosts the game loop. The loop runs only while the surface exists, so it stops
- * automatically when the app goes to the background.
+ * automatically when the app goes to the background; the run is paused then.
  */
 class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback {
 
-    private val renderer = GameRenderer(context)
+    private val input = InputQueue()
+    private val screen = GameScreen(context, input)
     private var loop: GameLoop? = null
 
     init {
         holder.addCallback(this)
         isFocusable = true
+        setOnTouchListener(TouchSlashInput(input) { screen.viewport })
     }
 
+    override fun performClick(): Boolean = super.performClick()
+
     override fun surfaceCreated(holder: SurfaceHolder) {
-        loop = GameLoop(holder, renderer).also { it.start() }
+        loop = GameLoop(holder, screen).also { it.start() }
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-        renderer.onScreenSizeChanged(width, height)
+        screen.onScreenSizeChanged(width, height)
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         loop?.stopAndJoin()
         loop = null
+        // The loop thread has stopped, so touching the world from here is safe.
+        screen.onLoopStopped()
     }
 }

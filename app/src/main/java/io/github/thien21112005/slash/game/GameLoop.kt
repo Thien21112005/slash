@@ -12,7 +12,7 @@ import io.github.thien21112005.slash.core.GameConfig
  */
 class GameLoop(
     private val holder: SurfaceHolder,
-    private val renderer: GameRenderer,
+    private val target: LoopTarget,
 ) : Thread("game-loop") {
 
     @Volatile
@@ -31,13 +31,13 @@ class GameLoop(
             last = now
 
             while (accumulator >= stepNs) {
-                renderer.update(stepSeconds)
+                target.update(stepSeconds)
                 accumulator -= stepNs
             }
 
             val canvas = lockCanvas() ?: continue
             try {
-                renderer.draw(canvas)
+                target.draw(canvas)
             } finally {
                 holder.unlockCanvasAndPost(canvas)
             }

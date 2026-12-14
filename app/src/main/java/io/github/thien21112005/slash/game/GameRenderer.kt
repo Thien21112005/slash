@@ -5,27 +5,30 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
-import io.github.thien21112005.slash.R
 import io.github.thien21112005.slash.core.GameConfig
+import io.github.thien21112005.slash.core.GameWorld
 import io.github.thien21112005.slash.core.Viewport
 
 /**
  * Draws the game into a fixed 640x360 bitmap, then scales it to the screen with
- * nearest-neighbor filtering so pixel art stays crisp.
- *
- * M0: draws the empty playfield only, to verify scaling and letterboxing.
+ * nearest-neighbor filtering so pixel art stays crisp. Layer order: background,
+ * entities, trail, HUD.
  */
 class GameRenderer(context: Context) {
 
     private val frame: Bitmap = createBitmap(GameConfig.WIDTH, GameConfig.HEIGHT)
     private val frameCanvas = Canvas(frame)
-    private val tagline = context.getString(R.string.tagline)
 
+    /** Where the frame sits on screen. Written on the UI thread, read by input and the loop. */
     @Volatile
-    private var viewport: Viewport? = null
+    var viewport: Viewport? = null
+        private set
     private val destination = RectF()
+
+    val trail = TrailRenderer()
+    private val entities = EntityRenderer()
+    private val hud = HudRenderer(context)
 
     private val blitPaint = Paint().apply {
         isFilterBitmap = false
@@ -42,19 +45,16 @@ class GameRenderer(context: Context) {
         style = Paint.Style.STROKE
         strokeWidth = 2f
     }
-    private val titlePaint = textPaint(Palette.CYAN, 32f)
-    private val taglinePaint = textPaint(Palette.MAGENTA, 10f)
 
     fun onScreenSizeChanged(width: Int, height: Int) {
         viewport = Viewport.fit(width, height)
     }
 
-    fun update(dtSeconds: Float) {
-        // Gameplay systems are ticked here from M1 onward.
-    }
-
-    fun draw(screen: Canvas) {
-        drawPlayfield(frameCanvas)
+    fun draw(screen: Canvas, world: GameWorld, nowMs: Long) {
+        drawBackground(frameCanvas)
+        entities.draw(frameCanvas, world.entities)
+        trail.draw(frameCanvas, nowMs)
+        hud.draw(frameCanvas, world, nowMs)
 
         screen.drawColor(Palette.BG)
         val vp = viewport ?: return
@@ -62,7 +62,7 @@ class GameRenderer(context: Context) {
         screen.drawBitmap(frame, null, destination, blitPaint)
     }
 
-    private fun drawPlayfield(c: Canvas) {
+    private fun drawBackground(c: Canvas) {
         val w = GameConfig.WIDTH.toFloat()
         val h = GameConfig.HEIGHT.toFloat()
         c.drawColor(Palette.BG)
@@ -78,21 +78,9 @@ class GameRenderer(context: Context) {
             y += GRID_STEP
         }
         c.drawRect(1f, 1f, w - 1f, h - 1f, borderPaint)
-
-        c.drawText(TITLE, w / 2f, h / 2f, titlePaint)
-        c.drawText(tagline, w / 2f, h / 2f + 24f, taglinePaint)
-    }
-
-    private fun textPaint(color: Int, size: Float) = Paint().apply {
-        this.color = color
-        textSize = size
-        typeface = Typeface.MONOSPACE
-        textAlign = Paint.Align.CENTER
-        isAntiAlias = false
     }
 
     private companion object {
         const val GRID_STEP = 32f
-        const val TITLE = "SLASH.exe"
     }
 }
