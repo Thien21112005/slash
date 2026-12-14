@@ -14,6 +14,25 @@ object GameConfig {
         const val HIT_LINGER_SEC = 0.25f
     }
 
+    object Spawn {
+        /** Downward acceleration in game pixels per second squared. */
+        const val GRAVITY = 320f
+        const val INTERVAL_SEC = 0.9f
+        const val BOMB_CHANCE = 0.15f
+
+        /** Launch x range, as a fraction of the screen width. */
+        const val LAUNCH_X_MIN = 0.15f
+        const val LAUNCH_X_MAX = 0.85f
+
+        /** Where the arc heads by the time it falls back down, as a fraction of the width. */
+        const val TARGET_X_MIN = 0.3f
+        const val TARGET_X_MAX = 0.7f
+
+        /** Apex height range, as a fraction of the screen height measured from the top. */
+        const val PEAK_Y_MIN = 0.25f
+        const val PEAK_Y_MAX = 0.55f
+    }
+
     object Mapping {
         /** Fraction of the camera frame ignored on each edge, so players need not reach the border. */
         const val EDGE_MARGIN = 0.1f
