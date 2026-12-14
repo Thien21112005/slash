@@ -284,7 +284,7 @@ Theo §07. Asset thay sau khi gameplay của entity đó đã ổn định. Spri
 
 | Key | Ý nghĩa | Khởi đầu | Đã tune (máy / giá trị) |
 |---|---|---|---|
-| `Smoothing.ALPHA` | EMA alpha | 0.5 | |
+| `Smoothing.MIN_CUTOFF` / `BETA` / `D_CUTOFF` | One Euro filter (Hz, hệ số, Hz) | 1.0 / 5.0 / 1.0 | |
 | `Slash.SPEED_THRESHOLD` | play-width/giây | 1.5 | |
 | `Slash.MIN_SAMPLES` | Số mẫu liên tiếp | 2 | |
 | `Slash.COOLDOWN_MS` | Cooldown | 80 | |

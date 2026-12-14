@@ -166,9 +166,9 @@ y = clamp((y - m) / (1 - 2m), 0, 1)
 
 **Mỗi tổ hợp (0/90/180/270) × (trước/sau) có một unit test.** Sau đó vẫn phải xác nhận trên máy thật: đưa tay sang trái của người chơi thì cursor sang trái.
 
-### 4.3 Smoothing (`HandSmoother`, M2)
+### 4.3 Smoothing (`OneEuroFilter`, từ M4a)
 
-EMA: `s = α·cur + (1-α)·prev`. Reset khi mất tracking quá `RESET_AFTER_MS`. Thiết kế qua một interface để sau này thay bằng One Euro Filter.
+M2 dùng EMA `s = α·cur + (1-α)·prev`, nhưng trễ cả một frame camera kể cả khi vung nhanh. Từ M4a dùng **One Euro filter**: cutoff = `MIN_CUTOFF + BETA·|v|`, nên tay đứng yên được lọc mạnh, tay di nhanh gần như không trễ. Reset khi mất tracking quá `RESET_AFTER_MS`.
 
 ### 4.4 Slash detection (`SlashDetector`, M3): máy trạng thái
 
