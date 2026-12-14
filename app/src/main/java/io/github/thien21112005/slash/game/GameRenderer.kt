@@ -37,6 +37,7 @@ class GameRenderer(context: Context) {
     private val sprites = Sprites(context.assets)
     val trail = TrailRenderer()
     private val entities = EntityRenderer(sprites)
+    val effects = EffectRenderer(context, sprites)
     private val hud = HudRenderer(context)
     private val cursorRenderer = HandCursorRenderer(context)
     private val debugOverlay = DebugOverlayRenderer(context)
@@ -91,6 +92,7 @@ class GameRenderer(context: Context) {
             drawBackground(frameCanvas)
         }
         entities.draw(frameCanvas, world.entities)
+        effects.draw(frameCanvas)
         trail.draw(frameCanvas, nowMs)
         hud.draw(frameCanvas, world, nowMs)
         cursorRenderer.draw(frameCanvas, handStatus, handCursor)
@@ -99,7 +101,9 @@ class GameRenderer(context: Context) {
         screen.drawColor(Palette.BG)
         if (camera != null) drawCamera(screen, camera)
         val vp = viewport ?: return
-        destination.set(vp.offsetX, vp.offsetY, vp.offsetX + vp.width, vp.offsetY + vp.height)
+        val dx = vp.offsetX + effects.shakeX() * vp.scale
+        val dy = vp.offsetY + effects.shakeY() * vp.scale
+        destination.set(dx, dy, dx + vp.width, dy + vp.height)
         screen.drawBitmap(frame, null, destination, blitPaint)
     }
 

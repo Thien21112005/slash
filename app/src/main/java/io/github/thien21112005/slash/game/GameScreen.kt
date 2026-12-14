@@ -21,6 +21,7 @@ import io.github.thien21112005.slash.core.system.Phase
 import io.github.thien21112005.slash.frame.FrameExchange
 import io.github.thien21112005.slash.input.InputCommand
 import io.github.thien21112005.slash.input.InputQueue
+import kotlin.math.hypot
 
 /** What the game loop drives each frame. */
 interface LoopTarget {
@@ -93,6 +94,7 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
             }
         }
         world.update(dtSeconds)
+        if (world.phase != Phase.PAUSED) renderer.effects.update(dtSeconds)
     }
 
     /**
@@ -120,7 +122,12 @@ class GameScreen(context: Context, private val input: InputQueue) : LoopTarget {
 
     private fun slash(event: SlashEvent) {
         renderer.trail.add(event)
-        world.onSlash(event)
+        val dx = event.to.x - event.from.x
+        val dy = event.to.y - event.from.y
+        val length = hypot(dx, dy)
+        val dirX = if (length > 0f) dx / length else 1f
+        val dirY = if (length > 0f) dy / length else 0f
+        for (entity in world.onSlash(event)) renderer.effects.onHit(entity, dirX, dirY)
     }
 
     override fun draw(canvas: Canvas) {
