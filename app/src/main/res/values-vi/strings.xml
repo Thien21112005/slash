@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tagline">BÀN TAY LÀ VŨ KHÍ</string>
+    <string name="hud_score">ĐIỂM</string>
+    <string name="prompt_start">CHẠM ĐỂ BẮT ĐẦU</string>
+    <string name="prompt_paused">TẠM DỪNG</string>
+    <string name="prompt_resume">CHẠM ĐỂ TIẾP TỤC</string>
+    <string name="prompt_game_over">KẾT THÚC</string>
+    <string name="prompt_restart">CHẠM ĐỂ CHƠI LẠI</string>
 </resources>

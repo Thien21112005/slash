@@ -2,4 +2,10 @@
 <resources>
     <string name="app_name" translatable="false">SLASH.exe</string>
     <string name="tagline">YOUR HAND IS THE WEAPON</string>
+    <string name="hud_score">SCORE</string>
+    <string name="prompt_start">TAP TO START</string>
+    <string name="prompt_paused">PAUSED</string>
+    <string name="prompt_resume">TAP TO RESUME</string>
+    <string name="prompt_game_over">GAME OVER</string>
+    <string name="prompt_restart">TAP TO RESTART</string>
 </resources>
