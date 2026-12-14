@@ -44,6 +44,15 @@ class EntityTest {
     }
 
     @Test
+    fun `hit entity slows down and ignores gravity`() {
+        val e = bug(y = 300f, vy = -200f)
+        e.hit(1f, 0f)
+        assertEquals(-200f * GameConfig.Entities.HIT_SPEED_KEEP, e.vy)
+        e.update(0.1f, gravity = 1000f)
+        assertEquals(-200f * GameConfig.Entities.HIT_SPEED_KEEP, e.vy)
+    }
+
+    @Test
     fun `falling below the screen counts as missed`() {
         val e = bug(y = GameConfig.HEIGHT + 20f, vy = 10f)
         e.update(0.01f, gravity = 0f)

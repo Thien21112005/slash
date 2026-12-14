@@ -11,8 +11,11 @@ object GameConfig {
     const val TICK_HZ = 60
 
     object Entities {
-        /** How long a hit entity stays on screen for its destroy effect. */
-        const val HIT_LINGER_SEC = 0.25f
+        /** How long a hit entity stays on screen: its hit flash plus destroy animation. */
+        const val HIT_LINGER_SEC = 0.72f
+
+        /** Share of its speed a hit entity keeps; it then drifts without gravity. */
+        const val HIT_SPEED_KEEP = 0.15f
     }
 
     object Spawn {

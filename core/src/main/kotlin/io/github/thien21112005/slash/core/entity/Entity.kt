@@ -56,7 +56,8 @@ class Entity(
     fun update(dt: Float, gravity: Float) {
         if (state == EntityState.DONE) return
         stateTime += dt
-        vy += gravity * kind.gravityScale * dt
+        // A hit entity drifts in place so its destroy animation stays readable.
+        if (state == EntityState.ACTIVE) vy += gravity * kind.gravityScale * dt
         x += vx * dt
         y += vy * dt
         when (state) {
@@ -79,6 +80,8 @@ class Entity(
         stateTime = 0f
         hitDirX = dirX
         hitDirY = dirY
+        vx *= GameConfig.Entities.HIT_SPEED_KEEP
+        vy *= GameConfig.Entities.HIT_SPEED_KEEP
         return true
     }
 
