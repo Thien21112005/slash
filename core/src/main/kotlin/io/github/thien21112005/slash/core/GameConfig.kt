@@ -59,6 +59,10 @@ object GameConfig {
         const val MIN_TRACKING_CONFIDENCE = 0.5f
         /** A sample older than this is treated as no hand (camera stalled or stopped). */
         const val STALE_AFTER_MS = 250L
+        /** Hands tracked at once; the selector keeps following one of them. */
+        const val MAX_HANDS = 2
+        /** Farther than this between two results (fraction of the frame), the tracked hand is taken as gone. */
+        const val MAX_HAND_JUMP = 0.25f
     }
 
     object Slash {
