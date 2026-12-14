@@ -31,6 +31,9 @@ jobs:
       - name: Core unit tests
         run: ./gradlew :core:test
 
+      - name: Network permission guard
+        run: ./gradlew :app:checkNetworkPermissions
+
       - name: Lint and assemble debug APK
         run: ./gradlew :app:lintDebug :app:assembleDebug
 

@@ -1,3 +1,4 @@
+import com.android.build.api.artifact.SingleArtifact
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -45,6 +46,53 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_17)
     }
 }
+
+/**
+ * Privacy guard (ADR 0001): fails if the merged manifest of a variant requests network access.
+ * Libraries can add permissions silently through manifest merging, so check the merged result.
+ */
+abstract class CheckNetworkPermissionsTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergedManifest: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        val forbidden = setOf(
+            "android.permission.INTERNET",
+            "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.ACCESS_WIFI_STATE",
+            "android.permission.CHANGE_NETWORK_STATE",
+        )
+        val declared = Regex("""<uses-permission(?:-sdk-23)?\b[^>]*android:name="([^"]+)"""")
+            .findAll(mergedManifest.get().asFile.readText())
+            .map { it.groupValues[1] }
+            .toSortedSet()
+        val leaked = declared.intersect(forbidden)
+        if (leaked.isNotEmpty()) {
+            throw GradleException("Merged manifest requests network permissions: $leaked")
+        }
+        logger.lifecycle("Merged manifest permissions: ${declared.ifEmpty { setOf("(none)") }}")
+    }
+}
+
+val checkNetworkPermissions by tasks.registering {
+    group = "verification"
+    description = "Fails if any variant's merged manifest requests network access."
+}
+
+androidComponents {
+    onVariants { variant ->
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val perVariant = tasks.register<CheckNetworkPermissionsTask>("check${name}NetworkPermissions") {
+            group = "verification"
+            mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+        }
+        checkNetworkPermissions.configure { dependsOn(perVariant) }
+    }
+}
+
+tasks.named("check") { dependsOn(checkNetworkPermissions) }
 
 dependencies {
     implementation(project(":core"))
