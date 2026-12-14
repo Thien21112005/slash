@@ -9,6 +9,11 @@ object GameConfig {
     const val HEIGHT = 360
     const val TICK_HZ = 60
 
+    object Entities {
+        /** How long a hit entity stays on screen for its destroy effect. */
+        const val HIT_LINGER_SEC = 0.25f
+    }
+
     object Mapping {
         /** Fraction of the camera frame ignored on each edge, so players need not reach the border. */
         const val EDGE_MARGIN = 0.1f
