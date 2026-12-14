@@ -18,6 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Pixel art drawn in code by `tools/art`, exported as Aseprite files and sprite sheets: animated byte bug, data core and bomb with hit and destroy frames, explosion, slash, spark, cursor, hearts, icons, logo and a cyberspace backdrop.
 - Data Core target worth 25 points, with a larger hitbox and a slower arc.
 - Hit effects: slash crescent along the swing, sparks, pixel debris, floating score, and a screen shake on bombs.
+- A pixel data blade as the weapon: with the camera it follows the index fingertip and points away from the palm; with touch it follows the finger. Slashes leave a pixel brush trail.
+- A 3-2-1 countdown before each run, spawns that start slow and ramp up into groups, and streaks with a x1 to x5 combo multiplier and a bonus for cutting several viruses in one swing.
+- Larger, more detailed viruses (48 and 64 px) and a bigger explosion; hand-drawn pixel digits for scores; DOUBLE, TRIPLE, MULTI, COMBO and MISS banners; shockwaves, hit stop, a white flash on bombs and a red frame when a life is lost.
 - Pixel HUD with in-game buttons for the camera, front/back lens switch and pause, a logo title screen, and framed pause and game over panels with accuracy. VT323 pixel font.
 
 ### Changed
