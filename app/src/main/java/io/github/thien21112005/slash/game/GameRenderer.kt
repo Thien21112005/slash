@@ -8,12 +8,14 @@ import android.graphics.RectF
 import androidx.core.graphics.createBitmap
 import io.github.thien21112005.slash.core.GameConfig
 import io.github.thien21112005.slash.core.GameWorld
+import io.github.thien21112005.slash.core.HandSample
+import io.github.thien21112005.slash.core.TrackingStatus
 import io.github.thien21112005.slash.core.Viewport
 
 /**
  * Draws the game into a fixed 640x360 bitmap, then scales it to the screen with
  * nearest-neighbor filtering so pixel art stays crisp. Layer order: background,
- * entities, trail, HUD.
+ * entities, trail, HUD, hand cursor.
  */
 class GameRenderer(context: Context) {
 
@@ -29,6 +31,7 @@ class GameRenderer(context: Context) {
     val trail = TrailRenderer()
     private val entities = EntityRenderer()
     private val hud = HudRenderer(context)
+    private val handCursor = HandCursorRenderer(context)
 
     private val blitPaint = Paint().apply {
         isFilterBitmap = false
@@ -50,11 +53,18 @@ class GameRenderer(context: Context) {
         viewport = Viewport.fit(width, height)
     }
 
-    fun draw(screen: Canvas, world: GameWorld, nowMs: Long) {
+    fun draw(
+        screen: Canvas,
+        world: GameWorld,
+        nowMs: Long,
+        handStatus: TrackingStatus,
+        hand: HandSample?,
+    ) {
         drawBackground(frameCanvas)
         entities.draw(frameCanvas, world.entities)
         trail.draw(frameCanvas, nowMs)
         hud.draw(frameCanvas, world, nowMs)
+        handCursor.draw(frameCanvas, handStatus, hand)
 
         screen.drawColor(Palette.BG)
         val vp = viewport ?: return

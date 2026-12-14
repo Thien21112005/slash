@@ -18,4 +18,9 @@
     <string name="camera_denied_message">Quyền camera đã bị từ chối. Bạn vẫn chơi được bằng cảm ứng, hoặc cho phép camera trong Cài đặt.</string>
     <string name="camera_open_settings">Mở cài đặt</string>
     <string name="camera_play_with_touch">Chơi bằng cảm ứng</string>
+    <string name="tracking_loading">ĐANG TẢI</string>
+    <string name="tracking_searching">ĐANG TÌM TAY</string>
+    <string name="tracking_found">ĐÃ THẤY TAY</string>
+    <string name="tracking_low_confidence">TAY MỜ</string>
+    <string name="tracking_error">LỖI</string>
 </resources>

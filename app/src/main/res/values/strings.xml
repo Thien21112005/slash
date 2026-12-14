@@ -19,4 +19,10 @@
     <string name="camera_denied_message">Camera access was denied. You can keep playing with touch, or allow the camera in Settings.</string>
     <string name="camera_open_settings">Open settings</string>
     <string name="camera_play_with_touch">Play with touch</string>
+    <string name="hud_camera" translatable="false">CAMERA</string>
+    <string name="tracking_loading">LOADING</string>
+    <string name="tracking_searching">LOOKING FOR HAND</string>
+    <string name="tracking_found">HAND FOUND</string>
+    <string name="tracking_low_confidence">HAND BLURRY</string>
+    <string name="tracking_error">ERROR</string>
 </resources>

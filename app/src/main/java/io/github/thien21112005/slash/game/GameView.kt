@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import io.github.thien21112005.slash.core.hand.HandFeed
 import io.github.thien21112005.slash.input.InputQueue
 import io.github.thien21112005.slash.input.TouchSlashInput
 
@@ -25,6 +26,13 @@ class GameView @JvmOverloads constructor(
         isFocusable = true
         setOnTouchListener(TouchSlashInput(input) { screen.viewport })
     }
+
+    /** Where hand positions come from; [io.github.thien21112005.slash.core.hand.NoHandFeed] when off. */
+    var handFeed: HandFeed
+        get() = screen.handFeed
+        set(value) {
+            screen.handFeed = value
+        }
 
     override fun performClick(): Boolean = super.performClick()
 
